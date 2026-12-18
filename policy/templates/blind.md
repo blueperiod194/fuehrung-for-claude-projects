@@ -1,0 +1,1 @@
+For §5 panels only. Random labels per merge, author clues removed, technical claims verbatim. Keep any key outside Executor access, relay only to the app after its decision. Never put a mapping in decision.md, verdict.md, an amendment, an order folder or material an Executor can read.

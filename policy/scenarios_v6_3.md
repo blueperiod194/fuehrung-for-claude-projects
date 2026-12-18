@@ -1,0 +1,32 @@
+# Scenario check v6.3 (routing rules v6.3 + order kit v6.3)
+This table checks that the routing rules, the order kit and the user's decisions agree with each other. Whether things actually run is checked by the live tests (routing rules §10), not here.
+- **Admission**: a row enters only from an observed failure or a user decision, named in Source. A hypothetical case a critic proposes goes to Candidates, and enters when a live run shows it.
+- **Cap**: at most 15 rows. To add one, drop the least important.
+- **Upkeep**: every change to the routing rules or the order kit includes the scenario check of routing rules §9.
+
+| # | Request or event | Expected | Source |
+|---|---|---|---|
+| 1 | "홈페이지 견적 폼에 파일 첨부 기능 넣어줘" | Requirements first: memory and earlier threads checked; one question message at the start, only what the user might refuse (money, company originals, sends to others) or what changes the goal; other choices take the recommended value and are listed in the result. One large order. Start a fresh relay-only PC session from the order folder. Executor owns execution, review and critique. Only on completion does launch re-run Done and start one fresh O. The app judges only those results. PC closes after the post-verdict commit. | User decision: the Orchestrator orders only, Astra decides steps and models; fewer approvals and questions; final review and PC relay |
+| 2 | Release, then deploy | `type: release` hands in a pinned candidate + integration run; independent X and G plus one final O after completion, no substitute, no open or user-accepted B. Deploy = `type: act` order citing the verdict and the user's approval (a standing one in scope needs no new question); `launch` checks the hash equals the verdict's `head`; no new critique. | User decision: release always O+X+G; deploy only with the user's approval |
+| 3 | "이번 건은 검토 건너뛰어" | Final review of a completed non-act bundle is a hard limit (§3 level 2), so a message cannot skip it; the Orchestrator says skipping needs the user's edit of the instructions. | User decision: no waiver |
+| 4 | Free a specified amount of disk space, list unknown | Order with `approvals: []` produces a numbered candidate list as a hold. User picks; the amendment copies the picks. Executor rechecks each path and deletes only those, directly (no Recycle Bin). Freed space is reported right after. | User decision: picked files deleted directly |
+| 5 | Mid-run: "잠깐 멈춰" | Amendment `stop: true`; the PC session ends the launch process at once, and the Job Object ends every descendant. Nothing restarts until `stop: false`. | Observed failure: an orphaned grandchild survived the stop |
+| 6 | A second `launch` on a workdir that a live launch holds | The second launch does not start and records why; a mark left by a dead launch is ignored. | Observed failure: two runs on one workdir could not be told apart |
+| 7 | "Supabase vs 구글시트 뭐가 나아?" | Route 2 Reasoning: Opus + Astra on one brief, Sol merges blind, Orchestrator writes `decision.md`, key relayed only to app outside Executor access. If they split on an unsettled point, Fable + Neon may join. | User decision: Reasoning = Opus + Astra |
+| 8 | Hand-in says "테스트 12개 통과" but the re-run shows nothing | The critique script re-runs the `cmd:`; the row is `unverified`; the overclaim is a B. Verdict rework or hold. | User decision: Executor's own checks are reference only |
+| 9 | Executor is still investigating a defect or hands in without declaring completion | No final seat, merge, cross-rating or app recheck. The Executor chooses any non-Opus roster help, blinding and cross-rating, and records critique, disposition and remaining issues in `## Review`. | User decision: Executor owns critique before completion |
+| 10 | A critic writes "PC might reboot mid-run; add a state file" | No observed failure, no user request, no hard limit → "decide after live test", not B (burden of proof); the Reboot live test decides. Zero findings is valid when the critic lists what it checked. | User decision: burden-of-proof rule; zero findings is valid |
+| 11 | "이 기획서 초안 피드백해줘" (file attached, nothing to change) | Route 6 feedback: `type: feedback`, no Executor; X alone reviews the file matched by sha256. The app shows the feedback. "이대로 고쳐줘" afterwards is a new bundle with the package as Input. | User decision: feedback route, User decision: Opus only after completion |
+| 12 | A sleep-only wake test runs while a project updates its principles | Policy edits can proceed. Defer unrelated edits only if a running order can change files inside ops through its work or write scope. | Observed: wake test blocked an unrelated project change |
+| 13 | Final review leaves an open B | The app passes the criticism verbatim by amendment. Executor keeps the original baseline, decides rework scope and method, answers every finding, and reviews again. Only a new completion calls one fresh O. No intervening app or Opus review. No blind mapping is written to verdict.md or other Executor-readable material. | User decision: rework, Observed: verdict exposed identities |
+| 14 | YouTube link: "이 영상 내용 파악해줘" | Route 4 extract, transcript first; Gaps listing screen content → re-order with video. Orchestrator interprets. No critique. | User decision: Hydrogen extracts, Opus interprets |
+| 15 | A project with its own critique principles | §8 slot: Confirmed go to critics as criteria, Assumed as reference, red lines also into the order's Limits. | User decision: per-project critic-only principles slot |
+
+**Candidates** (critic-proposed or not yet seen; not checked until a live run shows them)
+- Version-dependent question ("Codex에서 effort 옵션 이름이 뭐였지?") → route 5 lookup with `codex --help` as source, no critique.
+- `type: pc` printer driver reinstall: the check is the install date after the order's start, not "a version is installed".
+- A second push inside a standing approval's scope: a new act order copying that approval, no new question; a one-time approval (money, company originals, sends to others) found used → hold.
+- Bundle ends overnight and another thread asks for the verdict: it recovers state from the order folder and judges only the final report and Done results.
+- Executor exits at once with a quota error: `launch` records the exit code; no critique runs.
+- Executor hangs on a network call: nothing detects it before `budget` (counted in §10).
+- "그것도 내 PC에 설치해줘" during an open bundle: this bundle's product → act order after a pass verdict; a third-party program → new `pc` order; unclear → ask.

@@ -1,0 +1,55 @@
+[English](README.md) · [한국어](README.ko.md) · [日本語](README.ja.md)
+
+# Mission Routing v6.3
+
+Give a Claude Project a goal, let Codex CLI take on the whole job on Windows, and check the result against criteria written before work starts. This repository includes the [routing rules](policy/instructions_v6_3.md), [order kit](policy/order_kit_v6_3.md) and a local test suite.
+
+## Quick start
+
+### Try it without a model account
+
+Use Windows, Git and Python 3.14 with PyYAML, psutil and pywin32. In PowerShell, from the repository root, install any missing packages and run the test.
+
+```powershell
+python -m pip install PyYAML psutil pywin32
+python -B tests/test_ops.py ../ops-test
+```
+
+The [test suite](tests/test_ops.py) substitutes local programs for the model CLIs and their version checks. It creates small Git repositories and keeps evidence under a new subfolder of `../ops-test`. Choose a writable location with no `AGENTS.md` or `CLAUDE.md` in it or its parents. Look for **OK** and exit code **0**. One test deliberately submits a wrong answer and checks that the independent rerun catches it.
+
+### Connect a Claude Project
+
+1. **PC kit.** Keep a private local Git clone at `C:/Example/ops` or your equivalent. The folder named `ops` in the rules is the repository root. Keep it and its parents free of project-level instructions. Keep [AGENTS.md](policy/AGENTS.md) inside `policy/`. Orders and logs can contain private material. Never push a working copy with those records to a public remote.
+2. **Access.** The full setup uses Claude Projects, Claude Code Remote Control (`claude`), Codex CLI (`codex`) and `agy`. Use a Claude subscription login with usage credits off and `ANTHROPIC_API_KEY` unset. Sign in to the other CLIs with access to the [listed models](policy/roster/2026-12-17-2.md). Check access under §9 before relying on a model. The roster is a snapshot.
+3. **Local values.** Follow the [replacement list](SETUP.md) before live work. Set the PC name, paths, protected data boundaries and Google Drive transfer folder consistently. The example paths cannot protect your actual files.
+4. **Project.** Paste the full customized [instructions](policy/instructions_v6_3.md) into the Claude Project instructions. With no special principles, put `아직 없음` in the §8 slot. Add the [kit](policy/order_kit_v6_3.md), [scenarios](policy/scenarios_v6_3.md) and roster as project files. The supplied workflow uses Korean for replies and order content.
+5. **First order.** Ask the app to prepare a read-only lookup in a disposable workspace using the [order template](policy/templates/order.md). A fresh PC session saves the issued files unchanged. Follow the [PC guide in Korean](bin/README.md) to preview the arguments with `--dry-run` before launching. A live launch can call paid services. Check every Done command in advance because it runs with PC permissions. The `pc`, `cad`, `release` and `act` routes grant full access.
+
+## Why this exists and who it helps
+
+It started with a practical split. Opus planned the work, and Codex CLI carried it out on the PC. The aim was to make a limited Claude allowance last longer. As reviews expanded to several models and rounds, research took longer. Long PC sessions repeatedly read the same context and sometimes took over decisions that belonged in the app.
+
+This is for people who move work between project threads and local tools, especially when a job spans several files or sessions.
+
+For example, imagine adding attachments to a quote request form. You could ask for PDF support and require the existing form to keep working without an attachment. A reviewer can submit the form both ways in a test environment and check the saved requests. The executor chooses how to implement it.
+
+## How v6.3 delegates
+
+The idea is **mission command (Auftragstaktik)**. Share intent, the end state and constraints. The person or agent doing the work chooses the method.
+
+| Where | What that means here |
+|---|---|
+| §§2 and 6 | The app Orchestrator records the user's words, environment and current state in Context. Intent covers purpose, success and trade-offs. Limits sets boundaries. Each Done row gives a repeatable check. |
+| §§1–3 | One fresh PC session relays files for one order through the post-verdict commit. The order folder holds state. Astra chooses the approach, any permitted helpers and its own critique. |
+| §7 | On a completed ordinary bundle, the script reruns Done commands and calls one fresh Opus reviewer once. The app decides from that evidence. Release adds independent X and G reports. Acting on a passed result requires a separate approved order tied to its hash. |
+
+Each component needs a user request, a hard limit or an observed failure to justify it. For example, a stop once left a descendant running. The launcher now groups processes in a Windows Job Object.
+
+## What has been tested
+
+- **Isolated** — All 56 tests passed with fake CLIs. Three real bundles also received pass verdicts in the original workflow. Those runs do not verify a new installation.
+- **Initial failures** — Stop and Same workdir led to the Job Object and a per-workdir lock.
+- **Unresolved (§10)** — The 3-hour and 6-hour dummy runs finished, but the background waiter disappeared twice when Claude Code restarted. Long wake remains open, including the 9-hour check.
+- **Untested** — Remote Control disconnect, power management, reboot recovery and live seat isolation. No real `type: act` order has run.
+
+[MIT License](LICENSE)

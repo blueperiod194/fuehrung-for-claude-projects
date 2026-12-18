@@ -1,0 +1,250 @@
+#!/usr/bin/env python
+import sys
+sys.dont_write_bytecode = True
+
+import json
+import os
+from pathlib import Path
+import re
+import subprocess as sp
+import time
+
+import yaml
+
+from winrun import begin
+from common import (OPS, PRIVATE, checked_path, baseline, changes, dump, effective, env, executable, git, header,
+                    main, numbered, read, run, save, section, sha)
+
+
+def command(o, roster):
+    if o.kind == "feedback":
+        return [sys.executable, "-B", str(OPS / "bin/critique"), str(o.folder)]
+    if o.kind == "extract":
+        if o.h["media"] in ("frames", "audio"):
+            return roster.command("extract_av", o.folder)
+        return roster.command("extract", o.folder)
+    model, effort = roster.executor
+    args = ["codex", "exec", "--json", "-m", model, "-c", f"model_reasoning_effort={effort}",
+            "-C", str(o.work), "-s"]
+    if o.kind == "lookup":
+        args += ["read-only", "-c", "tools.web_search=true", "--output-last-message",
+                 str(o.folder / "answer.md")]
+    elif o.kind in ("code", "doc"):
+        args += ["workspace-write", "-c", "sandbox_workspace_write.network_access=true"]
+        for path in [o.folder, *o.h["write_scope"]]:
+            args += ["--add-dir", str(Path(path))]
+    else:
+        args += ["danger-full-access"]
+    return args + ["-"]
+
+
+def output_digest(prior, verdict, head):
+    # Use the hand-in named by the verdict. Never infer a path from approval prose.
+    match = re.match(r"(handin-(\d+))\b", verdict)
+    if not match:
+        raise ValueError("missing verdict hand-in")
+    text = read(checked_path(prior / (match[1] + ".md")))
+    h = header(text)
+    if h["order"] != prior.name or h.get("handin") != int(match[2]) or h.get("head") != head:
+        raise ValueError("hand-in head mismatch")
+    order = read(checked_path(prior / "order.md"))
+    info = header(order)
+    if info["order"] != prior.name:
+        raise ValueError("source order mismatch")
+    work = checked_path(Path(info["workdir"]))
+    parts = [order, *(read(checked_path(p)) for p in numbered(prior, "amend").values())]
+
+    def declarations(block, result=False):
+        for line in block.splitlines():
+            line = line.strip().removeprefix("- ").strip()
+            if not line or line.startswith("<!--") and line.endswith("-->"):
+                continue
+            if result:
+                label, at, name = line.partition(" @ ")
+                if not at or label != "Output":
+                    continue
+            else:
+                # Every Output line declares a target, even if it has vanished.
+                # Allow bare filenames with spaces and no extension.
+                name = line.split(" @ ", 1)[-1]
+            name = name.strip()
+            if name.startswith(('"', "\x60", "'")) and name.endswith(name[0]):
+                name = name[1:-1]
+            if not name or any(c in name for c in '*?<>|') or name.startswith(("//", "\\\\")):
+                raise ValueError("invalid output path")
+            candidates = {checked_path(root / name) for root in (work, prior)}
+            found = {p for p in candidates if p.is_file()}
+            if not found:
+                raise ValueError("target hash mismatch: missing output")
+            yield from found
+
+    # Only the verdict's hand-in can name the target. Compare the order separately.
+    if len(re.findall(r"^## Output[ \t]*$", text, re.M)) > 1:
+        raise ValueError("missing or ambiguous output: repeated Output section")
+    paths = set(declarations(section(text, "Output")))
+    paths.update(declarations(section(text, "Result"), result=True))
+    if len(paths) != 1:
+        raise ValueError("missing or ambiguous output")
+    expected = set(declarations(effective(parts, "Output")))
+    if expected and expected != paths:
+        raise ValueError("order output mismatch")
+    target = paths.pop()
+    actual = sha(target)
+    if actual != head:
+        raise ValueError("target hash mismatch")
+    if target.suffix.lower() == ".sha256":
+        entries = read(target).splitlines()
+        if not entries:
+            raise ValueError("empty manifest")
+        for row in entries:
+            name, expected = row.rsplit(" ", 1)
+            if not name or sha(checked_path(work / name)) != expected:
+                raise ValueError("manifest item hash mismatch")
+    return actual
+
+
+def act(o):
+    m = re.fullmatch(r"([\w-]+) verdict (.+?) head ([a-f0-9]{40}|[a-f0-9]{64}) approval (A\d+)",
+                     o.h["follows"])
+    if not m:
+        return "follows"
+    source, _, head, approval = m.groups()
+    if source.lower() in PRIVATE:
+        return "source"
+    prior = checked_path(o.folder.parent / source)
+    verdict = read(prior / "verdict.md")
+    last = re.split(r"^## ", verdict, flags=re.M)[-1]
+    if (not re.search(r"^- verdict: pass\s*$", last, re.M)
+            or not re.search(rf'^- head: "{head}"\s*$', last, re.M)
+            or re.search(r"^- cancelled:", verdict, re.M)):
+        return "verdict head"
+    if len(head) == 40:
+        actual = git(o.work, "rev-parse", "HEAD")
+    else:
+        actual = output_digest(prior, last, head)
+    save(o.log / "act.log", f"{approval} verdict={head} live={actual}\n", "a")
+    return None if actual == head else "hash mismatch"
+
+
+CLI_VERSION = {"codex": r"codex-cli ", "claude": "", "agy": ""}
+VERSION = r"\d+\.\d+\.\d+\b"
+
+
+def versions(roster, previous=""):
+    lines = []
+    for cli, prefix in CLI_VERSION.items():
+        pattern = prefix + VERSION
+        if re.search(rf"^{cli}: {pattern}", previous, re.M):
+            continue
+        try:
+            v = sp.run(executable([cli, "--version"]), env=env(), capture_output=True,
+                       timeout=15, check=True).stdout.decode().strip()
+            if not re.match(pattern, v):
+                raise ValueError(v)
+            lines.append(f"{cli}: {v.splitlines()[0]}")
+        except (OSError, sp.SubprocessError, ValueError) as e:
+            lines.append(f"{cli} error: {str(e)!r}")
+    if not lines:
+        return ""
+    return "\n".join([f"ops commit: {git(OPS, 'rev-parse', 'HEAD')}", f"roster: {roster.path.name}",
+                      f"python: {sys.version}", *lines]) + "\n"
+
+
+def result(o, previous):
+    if o.kind == "lookup" and (o.folder / "answer.md").is_file():
+        answer = o.folder / "answer.md"
+        try:
+            data = header(read(answer))
+            if data["order"] != o.h["order"]:
+                raise ValueError("lookup order mismatch")
+            if "hold" in data:
+                n = data["hold"]
+                if type(n) is not int or n <= previous["hold"]:
+                    raise ValueError("bad hold number")
+            elif data.get("type") == "lookup":
+                return 0
+            else:
+                raise ValueError("lookup header")
+        except (ValueError, yaml.YAMLError):
+            o.recheck()
+            answer.rename(o.log / f"invalid-answer-{time.time_ns()}.md")
+            raise
+        o.recheck()
+        answer.rename(o.folder / f"hold-{n:02}.md")
+    if max(numbered(o.folder, "hold"), default=0) > previous["hold"]:
+        return 3
+    if o.kind == "extract" and (o.folder / "extract.md").is_file():
+        from media import extract_source, validate_extract
+        o.recheck()
+        validate_extract(o, read(o.folder / "extract.md"), extract_source(o))
+        return 0
+    if o.kind not in ("lookup", "extract"):
+        handin = o.handin(previous["handin"], fresh=True)
+        if not handin or not o.completed(handin):
+            return 4
+        o.recheck()
+        # Pin this exact hand-in across the process boundary.
+        return sp.call([sys.executable, "-B", str(OPS / "bin/critique"), str(o.folder),
+                        "--handin-sha", sha(handin[0])], env=env())
+    return 4
+
+
+def launch(o, roster, dry):
+    args = command(o, roster)
+    override = o.kind != "feedback" and os.environ.get("OPS_EXECUTOR")
+    if override:
+        args = json.loads(override)
+        if not isinstance(args, list) or not args or not all(isinstance(a, str) for a in args):
+            raise ValueError("OPS_EXECUTOR must be a JSON argv array")
+    if dry:
+        print(dump(args))
+        return 0
+    record = o.log / "launch.jsonl"
+    if not begin(o.work, lambda **data: save(record, dump(data) + "\n", "a")):
+        return 6
+    if not baseline(o):
+        return o.hold("baseline", "base와 baseline.txt가 다릅니다.")
+    version_file = o.log / "versions.txt"
+    if update := versions(roster, read(version_file) if version_file.exists() else ""):
+        save(version_file, update, "a")
+    previous = {name: max(numbered(o.folder, name), default=0) for name in ("hold", "handin")}
+    for kind, name in [("lookup", "answer.md"), ("extract", "extract.md")]:
+        if o.kind == kind and (o.folder / name).exists():
+            raise ValueError("existing " + name)
+    if o.kind == "act":
+        try:
+            problem = act(o)
+        except (OSError, ValueError, KeyError, yaml.YAMLError, sp.SubprocessError) as exc:
+            problem = str(exc)
+        if problem:
+            return o.hold("approval", problem)
+    o.recheck()
+    save(record, dump(dict(start=time.time(), override=bool(override), argv=args)) + "\n", "a")
+    if o.kind == "feedback":
+        rc = sp.call(args, env=env())
+        save(record, dump(dict(exit=rc, end=time.time())) + "\n", "a")
+        return rc
+    with (o.log / "executor.log").open("ab") as log:
+        try:
+            if o.kind == "extract" and not override:
+                from media import extract
+                rc = extract(o, roster, args, log)
+            else:
+                rc = run(args, o.work, o.prompt(), o.budget, log)
+        except TimeoutError as exc:
+            exc = str(exc) or "executor budget expired"
+            save(record, dump(dict(exit="budget", error=str(exc))) + "\n", "a")
+            try:
+                files = changes(o, names=True)
+            except Exception as error:
+                files = f"unverified {error}"
+            return o.hold("budget", f"{exc}\n변경 파일\n~~~\n{files}\n~~~")
+        except OSError as exc:
+            save(record, dump(dict(exit="error", error=str(exc))) + "\n", "a")
+            return o.hold("access", str(exc))
+    save(record, dump(dict(exit=rc, abnormal=rc != 0, end=time.time())) + "\n", "a")
+    return result(o, previous)
+
+
+if __name__ == "__main__":
+    sys.exit(main(launch))

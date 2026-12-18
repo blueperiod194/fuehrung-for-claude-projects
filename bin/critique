@@ -1,0 +1,52 @@
+#!/usr/bin/env python
+import sys
+sys.dont_write_bytecode = True
+
+from checks import freeze, rerun
+from common import main, numbered, save, sha
+from review import review
+from seats import Seats, WaitCap
+
+
+def critique(o, roster, dry, handin_sha=None):
+    feedback = o.kind == "feedback"
+    handin = None if feedback else o.handin(fresh=True)
+    if not feedback and (
+            not handin or o.kind in ("extract", "lookup") or not o.completed(handin)):
+        raise ValueError("no complete hand-in for critique")
+    if handin:
+        digest = sha(handin[0])
+        if handin_sha and digest != handin_sha:
+            raise ValueError("hand-in changed")
+    if dry:
+        print("feedback Input" if feedback else handin[0])
+        return 0
+    if o.kind == "act":
+        target = o.log / f"checks-{len(numbered(o.log, 'checks', '')) + 1:02}"
+        target.mkdir()
+        rerun(o, handin[1], target)
+        return 0
+    if not feedback and (o.log / f"final-{handin[1]['handin']:02}.json").exists():
+        raise ValueError("final review already started for this hand-in")
+    n = max(numbered(o.folder, "critique", ""), default=0) + 1
+    folder = o.folder / f"critique-{n:02}"
+    folder.mkdir()
+    state, seats = "fail", None
+    try:
+        inputs, checks = freeze(o, handin, folder)
+        if handin and sha(inputs / handin[0].name) != digest:
+            raise ValueError("hand-in changed before freeze")
+        seats = Seats(o, roster, folder, inputs)
+        review(seats, checks, handin)
+        state = "pass"
+        return 0
+    except WaitCap:
+        state = "wait-cap"
+        return 5
+    finally:
+        count = seats.finish() if seats else 0
+        save(folder / "overall.txt", f"critique {state} · {count} seats\n")
+        print(folder, state)
+
+
+sys.exit(main(critique))
