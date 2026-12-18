@@ -6,6 +6,20 @@ Führung is German for “leadership” or “command.” The repository name sp
 
 Give a Claude Project a goal, let Codex CLI take on the whole job on Windows, and check the result against criteria written before work starts. This repository includes the [routing rules](policy/instructions_v6_3.md), [order kit](policy/order_kit_v6_3.md) and a local test suite.
 
+## Claude Projects (public beta, December 2026)
+
+In one ongoing conversation, Claude coordinates related tasks and starts a thread for each. Threads can run in parallel. Set the project instructions once and every new thread starts with them. In **Overview**, you can see which threads have finished and which need your input.
+
+Führung uses the coordinator conversation to issue orders and a fresh Remote Control thread on your PC to relay each order and its results. The order kit goes in project files, lasting decisions go in project memory, and a scheduled task runs weekly maintenance checks.
+
+- **Usage limits.** Each thread is a full session, and the coordinator also uses tokens. You can reach your limit faster than in a single session, especially on Pro.
+- **Where threads run.** Cloud threads read the project memory index (`MEMORY.md`) at startup. Local threads can use your PC’s files and tools but start without loading project memory files. They run only while the PC is awake and Remote Control is on.
+
+Look for **Projects** in the sidebar at claude.ai/code or in the desktop app’s Code tab. If it’s missing, follow the [official guide](https://code.claude.com/docs/en/claude-projects) for your plan.
+
+- **Pro, Max, Ultra** — Access is rolling out gradually. [Join the waitlist](https://claude.com/form/projects).
+- **Team, Enterprise** — Ask an Owner in your organization to enable Projects.
+
 ## Quick start
 
 ### Try it without a model account
