@@ -8,17 +8,28 @@ Give a Claude Project a goal, let Codex CLI take on the whole job on Windows, an
 
 ## Claude Projects (public beta, December 2026)
 
-In one ongoing conversation, Claude coordinates related tasks and starts a thread for each. Threads can run in parallel. Set the project instructions once and every new thread starts with them. In **Overview**, you can see which threads have finished and which need your input.
+In one ongoing conversation, Claude coordinates related tasks and starts a thread for each.
 
 Führung uses the coordinator conversation to issue orders and a fresh Remote Control thread on your PC to relay each order and its results. The order kit goes in project files, lasting decisions go in project memory, and a scheduled task runs weekly maintenance checks.
 
-- **Usage limits.** Each thread is a full session, and the coordinator also uses tokens. You can reach your limit faster than in a single session, especially on Pro.
-- **Where threads run.** Cloud threads read the project memory index (`MEMORY.md`) at startup. Local threads can use your PC’s files and tools but start without loading project memory files. They run only while the PC is awake and Remote Control is on.
+### Pros
 
-Look for **Projects** in the sidebar at claude.ai/code or in the desktop app’s Code tab. If it’s missing, follow the [official guide](https://code.claude.com/docs/en/claude-projects) for your plan.
+- Send bug reports and task lists to one conversation. Threads run in parallel, and you can check their progress and guide them from your phone.
+- Set project instructions once. Every new thread starts with them.
+- **Overview** shows which threads have finished, which need your input and which pull requests are ready for review.
+- **Project memory** stores Claude’s notes on requirements, decisions and pitfalls as files. Claude follows saved preferences as instructions in later cloud threads.
 
-- **Pro, Max, Ultra** — Access is rolling out gradually. [Join the waitlist](https://claude.com/form/projects).
-- **Team, Enterprise** — Ask an Owner in your organization to enable Projects.
+### Cons
+
+- **Usage limits.** You reach your usage limits sooner with a project than with a single session, especially on Pro. Each thread is a full session, and the coordinator also uses tokens.
+- **Preferences saved in project memory** aren’t enforced settings.
+- **Cloud threads** read the project memory index (`MEMORY.md`) at startup. They don’t use your PC’s Claude Code setup.
+- **Local threads** can use your PC’s files and tools. They start without loading project memory files and run only while the PC is awake and Remote Control is on.
+- **Public beta.** Access is rolling out gradually on Pro, Max and Ultra. If **Projects** is missing, [join the waitlist](https://claude.com/form/projects). On Team and Enterprise, ask an Owner to enable Projects if it’s missing.
+
+Look for **Projects** in the sidebar at claude.ai/code or in the desktop app’s Code tab.
+
+[Official guide](https://code.claude.com/docs/en/claude-projects)
 
 ## Quick start
 
