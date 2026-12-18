@@ -1,6 +1,8 @@
 [English](README.md) · [한국어](README.ko.md) · [日本語](README.ja.md)
 
-# Mission Routing v6.3
+# Führung for Claude Projects
+
+Führung はドイツ語で「リーダーシップ」や「指揮」を意味します。リポジトリ名では `ü` を ASCII 文字の `ue` に置き換え、`fuehrung` と表記しています。このリポジトリのルーティング規則 v6.3 は、ミッション・コマンド（委任型指揮）の考え方を取り入れています。
 
 Claude のプロジェクトで目標を伝えると、Windows PC 上の Codex CLI が一連の作業を引き受けます。成果は着手前に決めた基準で確かめます。このリポジトリには[ルーティング規則](policy/instructions_v6_3.md)、[作業指示書キット](policy/order_kit_v6_3.md)、ローカルテストが含まれます。
 

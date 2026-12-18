@@ -1,6 +1,8 @@
 [English](README.md) · [한국어](README.ko.md) · [日本語](README.ja.md)
 
-# Mission Routing v6.3
+# Führung for Claude Projects
+
+Führung is German for “leadership” or “command.” The repository name spells it `fuehrung`, using `ue` for `ü` in ASCII. This repository contains routing rules v6.3, which draw on the principles of mission command.
 
 Give a Claude Project a goal, let Codex CLI take on the whole job on Windows, and check the result against criteria written before work starts. This repository includes the [routing rules](policy/instructions_v6_3.md), [order kit](policy/order_kit_v6_3.md) and a local test suite.
 

@@ -1,6 +1,8 @@
 [English](README.md) · [한국어](README.ko.md) · [日本語](README.ja.md)
 
-# Mission Routing v6.3
+# Führung for Claude Projects
+
+Führung은 독일어로 ‘이끎’이나 ‘지휘’를 뜻합니다. 저장소 이름에서는 `ü`를 ASCII 문자 `ue`로 바꿔 `fuehrung`으로 표기합니다. 이 저장소의 라우팅 규칙 v6.3은 임무형 지휘의 원칙을 바탕으로 합니다.
 
 Claude 프로젝트에 목표를 주면 Windows PC의 Codex CLI가 작업 전체를 맡습니다. 결과는 작업 전에 정한 기준으로 확인합니다. 이 저장소에는 [라우팅 규칙](policy/instructions_v6_3.md), [명령서 키트](policy/order_kit_v6_3.md), 로컬 시험이 들어 있습니다.
 
