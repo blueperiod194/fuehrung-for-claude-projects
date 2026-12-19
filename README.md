@@ -12,6 +12,8 @@ In one ongoing conversation, Claude coordinates related tasks and starts a threa
 
 Führung uses the coordinator conversation to issue orders and a fresh Remote Control thread on your PC to relay each order and its results. The order kit goes in project files, lasting decisions go in project memory, and a scheduled task runs weekly maintenance checks.
 
+Look for **Projects** in the sidebar at claude.ai/code or in the desktop app’s Code tab.
+
 ### Pros
 
 - Send bug reports and task lists to one conversation. Threads run in parallel, and you can check their progress and guide them from your phone.
@@ -26,8 +28,6 @@ Führung uses the coordinator conversation to issue orders and a fresh Remote Co
 - **Cloud threads** read the project memory index (`MEMORY.md`) at startup. They don’t use your PC’s Claude Code setup.
 - **Local threads** can use your PC’s files and tools. They start without loading project memory files and run only while the PC is awake and Remote Control is on.
 - **Public beta.** Access is rolling out gradually on Pro, Max and Ultra. If **Projects** is missing, [join the waitlist](https://claude.com/form/projects). On Team and Enterprise, ask an Owner to enable Projects if it’s missing.
-
-Look for **Projects** in the sidebar at claude.ai/code or in the desktop app’s Code tab.
 
 [Official guide](https://code.claude.com/docs/en/claude-projects)
 
@@ -75,8 +75,9 @@ Each component needs a user request, a hard limit or an observed failure to just
 ## What has been tested
 
 - **Isolated** — All 56 tests passed with fake CLIs. Three real bundles also received pass verdicts in the original workflow. Those runs do not verify a new installation.
+- **Act orders** — Real `type: act` orders in the original workflow published this repository, renamed it and pushed its README updates. Each received a pass verdict.
 - **Initial failures** — Stop and Same workdir led to the Job Object and a per-workdir lock.
 - **Unresolved (§10)** — The 3-hour and 6-hour dummy runs finished, but the background waiter disappeared twice when Claude Code restarted. Long wake remains open, including the 9-hour check.
-- **Untested** — Remote Control disconnect, power management, reboot recovery and live seat isolation. No real `type: act` order has run.
+- **Untested** — Remote Control disconnect, power management, reboot recovery and live seat isolation.
 
 [MIT License](LICENSE)
