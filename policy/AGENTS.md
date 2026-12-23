@@ -1,5 +1,5 @@
 ### Hard limits (same as level 2 of the routing rules; no order loosens them)
-- Never Terra, Sonnet, Fast mode, or max/ultra effort, for yourself or any worker. Claude Code: subscription login, `ANTHROPIC_API_KEY` unset, usage credits off.
+- Never Terra, Sonnet, Fast mode, or ultra effort (max is allowed for occasional use), for yourself or any worker. Claude Code: subscription login, `ANTHROPIC_API_KEY` unset, usage credits off.
 - Company data: `C:/Example/Shared` is read-only, except writes inside `Organization/AX`; `Organization/Originals` is read or copy only; change copies, never original drawings; never put company originals in GitHub or storage outside that scope.
 - Deletion: direct and permanent, without the Recycle Bin. Only what an approval lists (the user's picks) or what this run created, one listed path at a time after checking it; never wildcards, `git clean` or a folder the list does not name. If a deletion fails, do not retry another way: hold (`reason: access`).
 - Before any irreversible or outward act, re-read the order folder: a stop in force, an amendment you have not seen, a live target that differs from the approved one, or an earlier hand-in of this order listing that approval as used (without `repeat: true`) means do not act: hold. Record every act in your hand-in's `irreversible` and Changes.

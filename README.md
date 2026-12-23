@@ -2,9 +2,9 @@
 
 # Führung for Claude Projects
 
-Führung is German for “leadership” or “command.” The repository name spells it `fuehrung`, using `ue` for `ü` in ASCII. This repository contains routing rules v6.3, which draw on the principles of mission command.
+Führung is German for “leadership” or “command.” The repository name spells it `fuehrung`, using `ue` for `ü` in ASCII. This repository contains routing rules v6.4, which draw on the principles of mission command.
 
-Give a Claude Project a goal, let Codex CLI take on the whole job on Windows, and check the result against criteria written before work starts. This repository includes the [routing rules](policy/instructions_v6_3.md), [order kit](policy/order_kit_v6_3.md) and a local test suite.
+Give a Claude Project a goal, let Codex CLI take on the whole job on Windows, and check the result against criteria written before work starts. This repository includes the [routing rules](policy/instructions_v6_4.md), [order kit](policy/order_kit_v6_4.md) and a local test suite.
 
 ## Claude Projects (public beta, December 2026)
 
@@ -47,9 +47,9 @@ The [test suite](tests/test_ops.py) substitutes local programs for the model CLI
 ### Connect a Claude Project
 
 1. **PC kit.** Keep a private local Git clone at `C:/Example/ops` or your equivalent. The folder named `ops` in the rules is the repository root. Keep it and its parents free of project-level instructions. Keep [AGENTS.md](policy/AGENTS.md) inside `policy/`. Orders and logs can contain private material. Never push a working copy with those records to a public remote.
-2. **Access.** The full setup uses Claude Projects, Claude Code Remote Control (`claude`), Codex CLI (`codex`) and `agy`. Use a Claude subscription login with usage credits off and `ANTHROPIC_API_KEY` unset. Sign in to the other CLIs with access to the [listed models](policy/roster/2026-12-17-2.md). Check access under §9 before relying on a model. The roster is a snapshot.
+2. **Access.** The full setup uses Claude Projects, Claude Code Remote Control (`claude`), Codex CLI (`codex`) and `agy`. Use a Claude subscription login with usage credits off and `ANTHROPIC_API_KEY` unset. Sign in to the other CLIs with access to the [listed models](policy/roster/2026-12-23-1.md). Check access under §9 before relying on a model. The roster is a snapshot.
 3. **Local values.** Follow the [replacement list](SETUP.md) before live work. Set the PC name, paths, protected data boundaries and Google Drive transfer folder consistently. The example paths cannot protect your actual files.
-4. **Project.** Paste the full customized [instructions](policy/instructions_v6_3.md) into the Claude Project instructions. With no special principles, put `아직 없음` in the §8 slot. Add the [kit](policy/order_kit_v6_3.md), [scenarios](policy/scenarios_v6_3.md) and roster as project files. The supplied workflow uses Korean for replies and order content.
+4. **Project.** Paste the full customized [instructions](policy/instructions_v6_4.md) into the Claude Project instructions. With no special principles, put `아직 없음` in the §8 slot. Add the [kit](policy/order_kit_v6_4.md), [scenarios](policy/scenarios_v6_4.md) and roster as project files. The supplied workflow uses Korean for replies and order content.
 5. **First order.** Ask the app to prepare a read-only lookup in a disposable workspace using the [order template](policy/templates/order.md). A fresh PC session saves the issued files unchanged. Follow the [PC guide in Korean](bin/README.md) to preview the arguments with `--dry-run` before launching. A live launch can call paid services. Check every Done command in advance because it runs with PC permissions. The `pc`, `cad`, `release` and `act` routes grant full access.
 
 ## Why this exists and who it helps
@@ -60,7 +60,7 @@ This is for people who move work between project threads and local tools, especi
 
 For example, imagine adding attachments to a quote request form. You could ask for PDF support and require the existing form to keep working without an attachment. A reviewer can submit the form both ways in a test environment and check the saved requests. The executor chooses how to implement it.
 
-## How v6.3 delegates
+## How v6.4 delegates
 
 The idea is **mission command (Auftragstaktik)**. Share intent, the end state and constraints. The person or agent doing the work chooses the method.
 

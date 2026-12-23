@@ -2,9 +2,9 @@
 
 # Führung for Claude Projects
 
-Führung은 독일어로 ‘이끎’이나 ‘지휘’를 뜻합니다. 저장소 이름에서는 `ü`를 ASCII 문자 `ue`로 바꿔 `fuehrung`으로 표기합니다. 이 저장소의 라우팅 규칙 v6.3은 임무형 지휘의 원칙을 바탕으로 합니다.
+Führung은 독일어로 ‘이끎’이나 ‘지휘’를 뜻합니다. 저장소 이름에서는 `ü`를 ASCII 문자 `ue`로 바꿔 `fuehrung`으로 표기합니다. 이 저장소의 라우팅 규칙 v6.4는 임무형 지휘의 원칙을 바탕으로 합니다.
 
-Claude 프로젝트에 목표를 주면 Windows PC의 Codex CLI가 작업 전체를 맡습니다. 결과는 작업 전에 정한 기준으로 확인합니다. 이 저장소에는 [라우팅 규칙](policy/instructions_v6_3.md), [명령서 키트](policy/order_kit_v6_3.md), 로컬 시험이 들어 있습니다.
+Claude 프로젝트에 목표를 주면 Windows PC의 Codex CLI가 작업 전체를 맡습니다. 결과는 작업 전에 정한 기준으로 확인합니다. 이 저장소에는 [라우팅 규칙](policy/instructions_v6_4.md), [명령서 키트](policy/order_kit_v6_4.md), 로컬 시험이 들어 있습니다.
 
 ## Claude Projects 공개 베타 (2026년 12월 기준)
 
@@ -47,9 +47,9 @@ python -B tests/test_ops.py ../ops-test
 ### Claude 프로젝트 연결하기
 
 1. **PC 키트**는 `C:/Example/ops` 같은 위치에 Git으로 복제해 비공개로 관리하세요. 규칙에서 `ops`는 저장소 루트입니다. 루트와 상위 폴더에는 프로젝트 지침을 두지 않고 [AGENTS.md](policy/AGENTS.md)는 `policy/` 안에 둡니다. 명령서와 로그에는 비공개 정보가 들어갈 수 있으므로 실행 기록이 쌓인 저장소를 공개 원격 저장소에 푸시하지 마세요.
-2. **접속 준비**에는 Claude Projects, Claude Code Remote Control(`claude`), Codex CLI(`codex`), `agy`를 사용합니다. Claude는 구독 계정으로 로그인하고 추가 사용 크레딧을 끈 채 `ANTHROPIC_API_KEY`를 설정하지 않습니다. 다른 CLI도 [명단의 모델](policy/roster/2026-12-17-2.md)을 쓸 수 있는 계정으로 로그인하세요. 명단은 작성 당시의 기록입니다. 실제 사용 가능 여부는 §9에 따라 확인하세요.
+2. **접속 준비**에는 Claude Projects, Claude Code Remote Control(`claude`), Codex CLI(`codex`), `agy`를 사용합니다. Claude는 구독 계정으로 로그인하고 추가 사용 크레딧을 끈 채 `ANTHROPIC_API_KEY`를 설정하지 않습니다. 다른 CLI도 [명단의 모델](policy/roster/2026-12-23-1.md)을 쓸 수 있는 계정으로 로그인하세요. 명단은 작성 당시의 기록입니다. 실제 사용 가능 여부는 §9에 따라 확인하세요.
 3. **로컬 값**은 실사용 전에 [치환 목록](SETUP.md)에 따라 PC 이름, 경로, 자료 보호 범위, Google Drive 전달 폴더를 일치시키세요. 예시 경로만으로는 실제 자료를 보호할 수 없습니다.
-4. **Claude 프로젝트 지침**에 조정한 [지침 본문](policy/instructions_v6_3.md) 전체를 붙여 넣으세요. 특수 원칙이 없으면 §8 자리에 `아직 없음`을 씁니다. [키트](policy/order_kit_v6_3.md), [시나리오](policy/scenarios_v6_3.md), 명단은 프로젝트 파일로 추가하세요. 기본 답변과 명령서 내용은 한국어입니다.
+4. **Claude 프로젝트 지침**에 조정한 [지침 본문](policy/instructions_v6_4.md) 전체를 붙여 넣으세요. 특수 원칙이 없으면 §8 자리에 `아직 없음`을 씁니다. [키트](policy/order_kit_v6_4.md), [시나리오](policy/scenarios_v6_4.md), 명단은 프로젝트 파일로 추가하세요. 기본 답변과 명령서 내용은 한국어입니다.
 5. **첫 명령**으로 앱에 [명령서 양식](policy/templates/order.md)을 사용해 시험용 작업 폴더를 읽기 전용으로 조회하도록 요청하세요. 새 PC 세션이 발행된 파일을 그대로 저장합니다. [PC 실행 안내](bin/README.md)에 따라 실행 전에 `--dry-run`으로 인자를 확인하세요. 실제 실행에는 유료 서비스가 쓰일 수 있습니다. Done 명령은 PC 권한으로 실행되므로 하나씩 확인하세요. `pc`, `cad`, `release`, `act` 유형은 전체 접근 권한을 줍니다.
 
 ## 만든 계기와 대상
@@ -60,7 +60,7 @@ python -B tests/test_ops.py ../ops-test
 
 예를 들어 견적 요청서에 파일 첨부 기능을 추가한다고 해 봅시다. PDF를 첨부할 수 있고, 파일 없이도 기존처럼 접수돼야 한다고 정합니다. 검토자는 시험 환경에서 두 방식으로 제출한 뒤 저장된 요청서를 확인할 수 있습니다. 구현 방법은 실행자가 고릅니다.
 
-## v6.3이 일을 맡기는 방식
+## v6.4가 일을 맡기는 방식
 
 **임무형 지휘**(mission command, Auftragstaktik)에서 가져온 발상입니다. 의도와 끝 상태, 제약을 공유하고 방법은 일을 맡은 사람이 정합니다. 여기서는 실행 에이전트에게 그 선택을 맡깁니다.
 

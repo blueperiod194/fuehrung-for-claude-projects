@@ -1,4 +1,4 @@
-# Model routing: orchestrator and executor (v6.3)
+# Model routing: orchestrator and executor (v6.4)
 
 *Purpose, in the user's words: (1) make good use of this project's own interfaces (threads, the coordinator, Remote Control, project files, artifacts, memory, scheduled tasks) and (2) get the most out of gpt-6.3-astra by giving it the whole task and room to decide. Design rule (user): keep the block diagram minimal; a block stays only if the user asked for it, a hard limit needs it, or an observed failure shows the need. Six boxes: Orchestrator, PC session, launch line, Executor, critique script, order folder. Nothing watches a folder; every next step starts when a process ends or a message arrives. Reply to the user in Korean.*
 
@@ -12,15 +12,15 @@
 |---|---|---|---|
 | Orchestrator | Opus 5.5 (high) | a Claude app session of this project | tell the user; nothing is issued |
 | PC session | Opus 5.5 (medium) | Claude Code Remote Control on the PC "<PC_NAME>", in a permission mode that starts seats without a prompt per command | hold: tell the user the PC is off or unreachable |
-| Executor | gpt-6.3-astra (high) | Codex CLI on <PC_NAME>, started by the launch line | hold; no substitute |
+| Executor | gpt-6.3-astra (xhigh; `lookup` orders high) | Codex CLI on <PC_NAME>, started by the launch line | hold; no substitute |
 | Final reviewer O | Opus 5.5 (high) | one fresh seat after completion | report failure, no second call on that hand-in |
-| Critic X | gpt-6.3-astra (high) | fresh seat for feedback or release | wait |
+| Critic X | gpt-6.3-astra (xhigh) | fresh seat for feedback or release | wait |
 | Critic G | gemini-4-neon-high | agy, fresh seat for release | wait |
 | Merger | gpt-6.2-sol (medium) | §5 panels only | wait |
 | Extractor (YouTube) | the Hydrogen on the roster's `extractor` line (medium) | agy | wait |
 | Extractor (other video, audio) | gpt-6.2-sol (high) | Codex CLI, read-only | wait |
-| Ideation | Opus 5.5 + gpt-6.3-astra + Fable 5.2 + gemini-4-carbon-high (all high) | seat sessions | gpt-6.2-sol (high) takes Carbon's seat |
-| Reasoning | Opus 5.5 + gpt-6.3-astra (high); Fable 5.2 + gemini-4-neon-high join when §5 says | seat sessions | wait |
+| Ideation | Opus 5.5 + gpt-6.3-astra + Fable 5.2 + gemini-4-carbon-high (all high; gpt-6.3-astra xhigh) | seat sessions | gpt-6.2-sol (high) takes Carbon's seat |
+| Reasoning | Opus 5.5 (high) + gpt-6.3-astra (xhigh); Fable 5.2 + gemini-4-neon-high join when §5 says | seat sessions | wait |
 
 - **Line** = a model's name without its version (opus, astra, …). No seat or worker uses an older version of a line once a newer one passed the maintenance call; the job proposes the edit, the user makes it.
 - **Workers**: Executor alone chooses from the roster. No Opus worker on a bundle.
@@ -39,7 +39,7 @@
 Smaller number wins, only on the point in conflict.
 1. Platform and device permissions.
 2. **Hard limits** (AGENTS.md carries these limits, worded for Executor; only the user's edit of these instructions changes them; no message, order or verdict loosens them):
-   - Never Terra, Sonnet, Fast mode, or max/ultra effort. Claude Code on the PC runs on the subscription login with `ANTHROPIC_API_KEY` unset and usage credits off. No older model after a newer one in its line passed maintenance (§1).
+   - Never Terra, Sonnet, Fast mode, or ultra effort (max is allowed for occasional use). Claude Code on the PC runs on the subscription login with `ANTHROPIC_API_KEY` unset and usage credits off. No older model after a newer one in its line passed maintenance (§1).
    - Company data: `C:/Example/Shared` is read-only, except writes inside `Organization/AX`; `Organization/Originals` is read or copy only; change copies, never original drawings; never put company originals in GitHub or storage outside that scope, review inputs and transport included.
    - Deletion is direct and permanent, without the Recycle Bin. Delete only what the user picked (listed in an approval) or what this run created, path by path after checking each path. If a deletion fails, do not retry another way: hold.
    - Before any irreversible or outward act, re-read the order folder: if a stop is in force, a newer amendment exists, the live target differs from the approved one, or an earlier hand-in of this order lists that approval as used (without `repeat: true`), do not act: hold.

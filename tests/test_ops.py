@@ -119,10 +119,13 @@ class Launch(unittest.TestCase):
 
     def test_c2_all_argv(self):
         model, effort = re.search(r"model: (\S+) · effort: (\w+)", roster_section("Executor")).groups()
+        lookup = Roster().executor_lookup
+        self.assertEqual(lookup, ("gpt-6.3-astra", "high"))
         for kind in "code doc lookup pc cad act release".split():
             d = make(ROOT, kind)
             work = d/"work"
-            args = ["codex", "exec", "--json", "-m", model, "-c", f"model_reasoning_effort={effort}",
+            m, e = lookup if kind == "lookup" else (model, effort)
+            args = ["codex", "exec", "--json", "-m", m, "-c", f"model_reasoning_effort={e}",
                     "-C", str(work), "-s"]
             if kind in ("code", "doc"):
                 args += ["workspace-write", "-c", "sandbox_workspace_write.network_access=true",
@@ -720,7 +723,7 @@ class Kit63(unittest.TestCase):
 
     def test_templates_match_kit(self):
         policy = OPS/"policy"
-        kit = read(policy/"order_kit_v6_3.md")
+        kit = read(policy/"order_kit_v6_4.md")
         names = re.findall(r"^## (templates/[\w-]+\.md|AGENTS\.md)\b", kit, re.M)
         self.assertCountEqual(names, ["AGENTS.md"] +
                               ["templates/"+p.name for p in (policy/"templates").glob("*.md")])

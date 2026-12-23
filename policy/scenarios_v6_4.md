@@ -1,4 +1,4 @@
-# Scenario check v6.3 (routing rules v6.3 + order kit v6.3)
+# Scenario check v6.4 (routing rules v6.4 + order kit v6.4)
 This table checks that the routing rules, the order kit and the user's decisions agree with each other. Whether things actually run is checked by the live tests (routing rules §10), not here.
 - **Admission**: a row enters only from an observed failure or a user decision, named in Source. A hypothetical case a critic proposes goes to Candidates, and enters when a live run shows it.
 - **Cap**: at most 15 rows. To add one, drop the least important.

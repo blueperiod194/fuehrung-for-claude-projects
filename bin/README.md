@@ -19,7 +19,7 @@ PowerShell에서는 `python -B bin/launch orders/B-YYMMDD-NN`과 `python -B bin/
 python -B bin/launch orders/B-YYMMDD-NN
 ```
 
-## v6.3 명령서 작성
+## v6.4 명령서 작성
 
 `policy/templates/order.md`의 나머지 칸은 유지한다. 비판이 있는 주문은 헤더의 `principles: general`로 `policy/principles/general.md` 전체를 브리프에 넣는다. 다른 프로젝트는 확장자를 뺀 파일명을 지정한다. `principles: none`이면 원칙 칸을 생략한다. 이름이 잘못됐거나 파일이 없으면 비판 좌석을 시작하지 않고 `run_log/errors.log`에 이유를 남긴다. 입증 책임과 등급, 개수 제한, 설계 규칙은 `policy/instructions_v6_3.md`에서 가져온다.
 
@@ -100,7 +100,7 @@ launch가 첫 자식을 만들기 전 Windows Job Object에 들어간다. launch
 
 ## 시험
 
-v6.3 격리 회귀 시험은 ops에서 다음 명령으로 실행한다. CLI와 버전 조회를 가짜로 대체한다. 생성한 시험 미디어만 직접 삭제하고, 삭제 거부는 모의한다. 실행별 증빙은 지정한 경로 아래에 남는다.
+v6.4 격리 회귀 시험은 ops에서 다음 명령으로 실행한다. CLI와 버전 조회를 가짜로 대체한다. 생성한 시험 미디어만 직접 삭제하고, 삭제 거부는 모의한다. 실행별 증빙은 지정한 경로 아래에 남는다.
 
 ```powershell
 python -B tests/test_ops.py ../ops-test

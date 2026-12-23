@@ -23,7 +23,7 @@ def command(o, roster):
         if o.h["media"] in ("frames", "audio"):
             return roster.command("extract_av", o.folder)
         return roster.command("extract", o.folder)
-    model, effort = roster.executor
+    model, effort = roster.executor_lookup if o.kind == "lookup" else roster.executor
     args = ["codex", "exec", "--json", "-m", model, "-c", f"model_reasoning_effort={effort}",
             "-C", str(o.work), "-s"]
     if o.kind == "lookup":

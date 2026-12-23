@@ -1,4 +1,4 @@
-"""Order kit v6.3. Plain files are the interface between launch and critique."""
+"""Order kit v6.4. Plain files are the interface between launch and critique."""
 import hashlib
 import json
 import os
@@ -219,6 +219,8 @@ class Roster:
                         key=lambda p: tuple(map(int, p.stem.split("-"))))
         self.text = read(self.path)
         self.executor = re.search(r"^executor: (\S+) (\S+)", self.text, re.M).groups()
+        lookup = re.search(r"^executor_lookup: (\S+) (\S+)", self.text, re.M)
+        self.executor_lookup = lookup.groups() if lookup else self.executor
         self.extractor = re.search(r"^extractor: (\S+)", self.text, re.M)[1]
         self.extractor_av = re.search(r"^extractor_av: (\S+) (\S+)", self.text, re.M).groups()
         self.sections = {s.splitlines()[0].split(" (")[0]: s for s in self.text.split("\n### ")[1:]}

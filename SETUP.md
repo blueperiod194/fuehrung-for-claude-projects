@@ -1,4 +1,4 @@
-# Local settings for v6.3
+# Local settings for v6.4
 
 [English](README.md) · [한국어](README.ko.md) · [日本語](README.ja.md)
 
@@ -12,8 +12,8 @@ The self-test uses the examples as shipped. For live use, edit only a private co
 
 | Public value | Where it appears | What to set |
 |---|---|---|
-| `<PC_NAME>` | [Rules](policy/instructions_v6_3.md) §1 and [roster](policy/roster/2026-12-17-2.md) | PC running Claude Code Remote Control and Codex CLI |
-| `C:/Example/ops` or `C:\Example\ops` | Rules §9 and [kit](policy/order_kit_v6_3.md) heading | Root of your private local Git clone. Scripts derive it from their location. |
+| `<PC_NAME>` | [Rules](policy/instructions_v6_4.md) §1 and [roster](policy/roster/2026-12-23-1.md) | PC running Claude Code Remote Control and Codex CLI |
+| `C:/Example/ops` or `C:\Example\ops` | Rules §9 and [kit](policy/order_kit_v6_4.md) heading | Root of your private local Git clone. Scripts derive it from their location. |
 | `<DRIVE_ROOT>` and `<TRANSFER_FOLDER>` | Rules §§2 and 6 | Local Google Drive root and the designated transfer folder. Keep the per-job subfolder, 64 KB threshold, size and SHA-256 checks. |
 | `C:/Example/Shared` | Rules §§3 and 6, kit, [AGENTS.md](policy/AGENTS.md), [order form](policy/templates/order.md), [common.py](bin/common.py) | Absolute protected root, read-only by default. Set `SHARED` to the resolved path. |
 | `Organization/AX` | Rules §3, kit, AGENTS.md and common.py | The **only** writable subtree under that root. Set `AX` relative to `SHARED`. Keep the abbreviated AX references in §6 and the order form consistent. |
@@ -35,21 +35,28 @@ python -B bin/launch orders/B-YYMMDD-NN --dry-run
 - Keep the kit separate from your target workdir. See the [launcher](bin/launch), [review entry point](bin/critique) and [PC guide](bin/README.md) for execution and stop handling. Running `tests/fixture.py smoke` directly uses live seats. Use the README test command for an offline trial.
 - If a later `act` will verify a multi-file result by SHA-256, name **one manifest** in the producing order's `## Output` and the hand-in's `## Result`. For example, use `- Output @ files-02.sha256` in both. Put descriptions elsewhere. The launcher treats every non-comment line in the effective Output section of the **earlier** order as a path. Changing only the later order cannot fix a mismatch. Each manifest line contains a workdir-relative path, a space and the file's SHA-256. The hand-in's `head` is the SHA-256 of the manifest itself.
 
-## Differences from the local v6.3 kit
+## Changes in v6.4
+
+- **Effort.** Every gpt-6.3-astra seat runs at **xhigh**, except Executor on `lookup` orders, which runs at **high**. The roster adds an `executor_lookup` line and the launcher reads it for lookup orders. A roster without that line falls back to `executor`.
+- **Banned effort.** Only **ultra** stays banned. **max** is allowed for occasional use.
+- **Files.** The instructions, kit and scenarios are renamed to `_v6_4`, and the roster snapshot is `2026-12-23-1.md`. All other rules are unchanged from v6.3.
+
+## Differences from the local kit
 
 ### Roster corrections
 
-The local roster still reflects earlier seat assignments. The table distinguishes corrections to stale text from privacy edits. Line numbers refer to the [published roster](policy/roster/2026-12-17-2.md).
+The local roster still reflects earlier seat assignments. The table distinguishes corrections to stale text from privacy edits. Line numbers refer to the [published roster](policy/roster/2026-12-23-1.md).
 
 | Lines | Kind | Original → published and why |
 |---|---|---|
-| 1, 3–4 | Reference corrections | The title ended in `-1` and the source cited v6.1. The title now matches the `-2` filename and the source points to the included v6.3 instructions. The next-file example uses `YYYY-MM-DD-N.md` because the old example already names this snapshot. The local measurement report link is private and was omitted. |
-| 21 | Effort correction | The source roster says **high** for the PC session. The final decision in §1 sets **medium** for this relay, which has no CLI command. The public roster follows §1. The Orchestrator and final reviewer remain high. |
-| 22, 43, 49, 78 | Privacy edits | Use the PC and Whisper placeholders above. Omit machine-specific configuration sizes and the local integration name. Keep the warnings about which files and lists still load. |
-| 46 | Role reference correction | The old heading referred to §7(a). Sections 1 and 7(c) assign Critic G to release review. |
-| 54–55 | Role and effort correction | The old entry used high for critique and medium otherwise. Section 7(a) has no Merger. The role and CLI example now both use `medium` for §5 panels. We kept the original roster's fresh-session requirement. |
+| 1, 3–4 | Reference corrections | The title matches the filename and the source points to the included v6.4 instructions. The next-file example uses `YYYY-MM-DD-N.md` because the old example already names this snapshot. The local measurement report link is private and was omitted. |
+| 22 | Effort correction | The source roster says **high** for the PC session. The final decision in §1 sets **medium** for this relay, which has no CLI command. The public roster follows §1. The Orchestrator and final reviewer remain high. |
+| 23, 44, 50, 79 | Privacy edits | Use the PC and Whisper placeholders above. Omit machine-specific configuration sizes and the local integration name. Keep the warnings about which files and lists still load. |
+| 47 | Role reference correction | The old heading referred to §7(a). Sections 1 and 7(c) assign Critic G to release review. |
+| 55–56 | Role and effort correction | The old entry used high for critique and medium otherwise. Section 7(a) has no Merger. The role and CLI example now both use `medium` for §5 panels. We kept the original roster's fresh-session requirement. |
+| Critic O, Critic G sections | Local overrides not published | The local roster may carry temporary overrides, such as another model in the Critic O seat or dropping Critic G on a quota error. The public roster follows §1. |
 
-The [§1 seat table](policy/instructions_v6_3.md) sets the Merger's effort and scope.
+The [§1 seat table](policy/instructions_v6_4.md) sets the Merger's effort and scope.
 
 ```text
 | Merger | gpt-6.2-sol (medium) | §5 panels only | wait |
@@ -60,7 +67,7 @@ Only the Merger CLI example changed. All other command templates, model IDs, ext
 ### Other files
 
 - **Rules and kit.** In addition to the replacements above, we removed dates attached to personal decisions and the private isolation report path. The comment in `bin/common.py` identifies the two example paths to configure. The order template and AGENTS.md use the same protected paths as their embedded copies. The general principles file is §8 with its empty value filled in.
-- **[Scenarios](policy/scenarios_v6_3.md).** The 15 expected outcomes are unchanged. We removed dates from the source column and a reference to a private principle. Case 4 uses an unspecified disk-space target to avoid disclosing local storage details.
+- **[Scenarios](policy/scenarios_v6_4.md).** The 15 expected outcomes are unchanged. We removed dates from the source column and a reference to a private principle. Case 4 uses an unspecified disk-space target to avoid disclosing local storage details.
 - **[PC guide](bin/README.md).** PowerShell examples invoke Python directly so the extensionless scripts work on Windows without a file association. Choose the interpreter with the required packages. The guide uses a generic name for the protected folder and `../ops-test` for evidence. Repeated test commands and a verification command tied to a private hand-in were omitted. The remaining examples were renumbered and the live-seat warning was added to distinguish the standalone smoke test from the offline suite.
 - **Tests and checkout.** Only the test helper in [fixture.py](tests/fixture.py) substitutes `uncommitted test kit` when the kit has no Git HEAD. This lets the tests run from an archive or before the first commit. Live runs still read the kit's Git HEAD. [Git attributes](.gitattributes) request LF checkouts to preserve byte comparisons on Windows.
-- **Scope.** This distribution includes the v6.3 policy and the latest roster. It omits the superseded v6.2 instructions, kit and scenarios, the earlier roster and the empty-directory marker in `bin/`. The three READMEs, this guide and the MIT license are publication files. Run records and private principles stay outside the distribution.
+- **Scope.** This distribution includes the v6.4 policy and the latest roster. It omits the superseded v6.2 and v6.3 instructions, kit and scenarios, the earlier roster and the empty-directory marker in `bin/`. The three READMEs, this guide and the MIT license are publication files. Run records and private principles stay outside the distribution.
