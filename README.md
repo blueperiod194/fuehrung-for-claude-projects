@@ -72,6 +72,16 @@ The idea is **mission command (Auftragstaktik)**. Share intent, the end state an
 
 Each component needs a user request, a hard limit or an observed failure to justify it. For example, a stop once left a descendant running. The launcher now groups processes in a Windows Job Object.
 
+## What changed in v6.4
+
+| Change | Why |
+|---|---|
+| Every gpt-6.3-astra seat (Executor, critics and panel seats) runs at xhigh. | Executing and critiquing work depend on thinking deeply. |
+| Executor on `lookup` orders runs at high. | For lookups, speed matters more. |
+| Only ultra effort stays banned. max is allowed for occasional use. | Some cases need the much stronger performance of max. This is the maintainer's judgment, not a measured result. |
+
+File-level changes are listed in [SETUP.md](SETUP.md#changes-in-v64).
+
 ## What has been tested
 
 - **Isolated** — All 56 tests passed with fake CLIs. Three real bundles also received pass verdicts in the original workflow. Those runs do not verify a new installation.
