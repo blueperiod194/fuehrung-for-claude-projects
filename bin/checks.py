@@ -102,15 +102,16 @@ def rerun(order, hand, inputs):
         if "user-observed" in parts:
             item["pending"] = "verdict"
         if "file" in parts and order.kind != "act":
-            item["pending"] = "critic"
+            item["pending"] = "critic" if order.reviewed else "executor"
             path = (order.work / parts["file"].strip('"')).resolve()
-            if (order.kind != "feedback" and path.is_relative_to(order.work) and not path.is_relative_to(SHARED)
+            if (order.reviewed and order.kind != "feedback" and path.is_relative_to(order.work) and not path.is_relative_to(SHARED)
                     and not PRIVATE.intersection(p.lower() for p in path.parts) and path.is_file()
                     and path.name.lower() not in {"agents.md", "claude.md"}):
                 dest = inputs / f"{name}-{path.name}"
                 shutil.copyfile(path, dest)
                 item["input"] = dest.name
-        item["mismatch"] = hand is not None and item["result"] != claimed
+        item["mismatch"] = (hand is not None and item.get("pending") != "executor"
+                            and item["result"] != claimed)
         results[name] = item
     save(inputs / "checks.json", json.dumps(results, ensure_ascii=False, indent=2) + "\n")
     return results

@@ -1,4 +1,4 @@
-# Order kit v6.4 (PC `C:/Example/ops/`, a local git repo: `policy/` (AGENTS.md, templates, roster), `bin/` (launch, critique), `orders/`, `panels/`; no AGENTS.md or CLAUDE.md at the repo root)
+# Order kit v6.6 (PC `C:/Example/ops/`, a local git repo: `policy/` (AGENTS.md, templates, roster), `bin/` (launch, critique), `orders/`, `panels/`; no AGENTS.md or CLAUDE.md at the repo root)
 
 Header keys and enumerated values (types, codes, IDs): ASCII English; paths, titles and quotes may be UTF-8 inside double quotes. Section headings: fixed English. Content: Korean; done rows and approvals quote the user verbatim. YAML: block style, hashes and commit IDs in double quotes, forward-slash paths; parsed with PyYAML `safe_load`; a header that does not parse is rejected and reported.
 
@@ -15,9 +15,10 @@ ops/orders/B-YYMMDD-NN/
   extract.md, transcript.txt   extract only
   (feedback: no hand-in or verdict; critique-01/ holds the feedback package)
   handin-01.md ...  a new number for each hand-in
-  critique-01/ ...  inputs/, checks in inputs/checks.json, review.json (feedback uses feedback.json), seats/, private _key/ run record
+  loop.md           review: loop only; criteria and the values of each round, written by Executor
+  critique-01/ ...  release and feedback only: inputs/, inputs/checks.json, review.json (feedback uses feedback.json), seats/, private _key/ run record
   verdict.md        one entry per package, no identity key. accepted: / cancelled: closes the order
-  run_log/          launch flags, versions, policy commit, exit code; executor.log
+  run_log/          checks-NN/ (`release` with `review: skip` and `act`: checks.json and row logs), launch flags, versions, policy commit, exit code; executor.log
 ```
 
 ## templates/order.md
@@ -32,6 +33,7 @@ write_scope:          # paths the run may write besides the order folder; under 
 base: none            # "commit or snapshot" if known; else the launch line records it in baseline.txt
 budget: 3h            # wall-clock limit for one start
 media: none           # extract only: transcript | video (YouTube) | frames | audio (other files)
+review: none          # none | loop (사용자가 '루프식 피드백'을 말했을 때만). v6.4 이하 지침을 쓰는 프로젝트는 이 줄을 지운다. release의 검토 생략 두 경우만 skip
 principles: general   # file name under ops/policy/principles/ (routing rules §8); none if the project has none
 approvals: []         # IDs of rows in Approvals; [] = no irreversible or outward act allowed
 follows: none         # linked order, or for act: "<order> verdict <date> head <hash> approval <ID>"
@@ -64,7 +66,7 @@ follows: none         # linked order, or for act: "<order> verdict <date> head <
 ## Done
 | ID | 사용자 말 (원문) | 끝 상태 | 확인 방법 |
 |---|---|---|---|
-| C1 | "…" | … (해석이면 표시) | `cmd:` 명령 · `cwd:` 폴더 · `pass:` 통과 조건 — 또는 `file:` 비판자가 열어 볼 것 — 또는 `user-observed:` 누가 어디서 무엇을 보면 통과 |
+| C1 | "…" | … (해석이면 표시) | `cmd:` 명령 · `cwd:` 폴더 · `pass:` 통과 조건 — 또는 `file:` 열어 볼 것 (명령으로 확인할 수 없을 때만, 검토 좌석이 없으면 Executor 자체 확인으로 남는다) — 또는 `user-observed:` 누가 어디서 무엇을 보면 통과 |
 
 ## Limits
 - 범위 밖: …
@@ -87,7 +89,7 @@ Approval scope by action:
 ---
 order: B-YYMMDD-NN
 handin: 1
-complete: false       # 실행·검토·비판을 마쳤다고 스스로 판정한 새 인계에서만 true
+complete: false       # 실행과 자체 점검을 마쳤다고 스스로 판정한 새 인계에서만 true
 claimed: isolated     # equals target only if every row passes where its check says
 head: "<commit | sha256 of the one Output file | sha256 of a list file of `path sha256` lines | none>"
 criteria:
@@ -101,7 +103,7 @@ irreversible: []      # 모든 불가역·대외 행위를 Changes에도 기록.
 ## Criteria
 | ID | 판정 | 관측값 | 근거 경로 | 근거 출처 @환경·버전 | 관측 시각 |
 ## Review
-- <검토·비판한 모델(자체 비판 포함), 점검한 내용, 발견과 처리·재검사 근거, 남은 것>
+- <점검한 내용, 발견과 처리·재검사 근거, 남은 것. `review: loop`이면 loop.md의 기준별 회차 값>
 ## Changes
 - 저장소: <base..head>
 - 삭제·이동·전송·설치 등 모든 행위(저장소 안팎): <대상과 경로 목록 | 사용한 승인 ID 또는 자체 생성 근거 | 결과> 또는 없음
@@ -118,7 +120,7 @@ irreversible: []      # 모든 불가역·대외 행위를 Changes에도 기록.
 ---
 order: B-YYMMDD-NN
 hold: 1
-reason: approval      # approval | ambiguity | conflict | baseline | budget | access | worker
+reason: approval      # approval | ambiguity | conflict | baseline | budget | access | worker | unmet (완료 기준을 채울 수 없음)
 safe: true            # the launch line writes unknown for budget
 ---
 ## Question
@@ -127,7 +129,7 @@ safe: true            # the launch line writes unknown for budget
 | | 내용 | 결과·비용 |
 | A (권고) | … | … |
 ## State
-- 끝난 것 / 답을 받으면 할 것 / 반쯤 바뀐 것
+- 끝난 것 / 막힌 원인과 시도한 것 / 답을 받으면 할 것 / 반쯤 바뀐 것
 - 승인 대상 목록: <번호 붙인 경로 목록 또는 목록 파일 경로 + sha256> (approval 보류일 때)
 ```
 
@@ -138,7 +140,7 @@ order: B-YYMMDD-NN
 amend: 1
 stop: true            # only to stop (true) or resume (false); routing rules §6
 answers_hold: none    # or the hold number
-set:                  # header fields that change, full new value: target, budget, approvals, write_scope
+set:                  # header fields that change, full new value: target, budget, review, approvals, write_scope
   target: candidate
 ---
 ## Reason
@@ -187,7 +189,7 @@ type: lookup
 - verdict: pass | rework | hold
 - head: "<the hash this verdict covers>"
 - granted: <status code>
-- rows: C1 pass (근거) · C2 unverified (이유) …
+- rows: C1 pass (근거) · C2 unverified (이유) · C3 self-checked (release: Executor만 확인) …
 - user-observed: <행 ID: 결과> 또는 없음
 - open B: <지적 · 사유> 또는 없음; user-accepted B: <원문> 또는 없음
 - follow-up: <후속 항목과 근거> 또는 없음
@@ -195,9 +197,9 @@ type: lookup
 ```
 
 ## templates/writing-rules.md (the Orchestrator reads its draft against these)
-1. One large end-to-end bundle, one order file. Leave review and delegation choices to Executor. Every change, a hold answer included, is an amendment.
+1. One large end-to-end bundle, one order file. Leave delegation choices to Executor. The `review` key says only what the user named. Every change, a hold answer included, is an amendment.
 2. Done rows: user's words in the quote column, end state in its own column, `(해석)` where the user did not say it.
-3. One check per row: `cmd:` + `cwd:` + `pass:` (an exit code, or a literal or regex the output must contain), or `file:`, or `user-observed:`. The check must fail if the work was not done. A `cmd:` is a literal command line in backticks, never a description such as "자동 시험" or a pointer to another row ("D2와 같은 명령"); repeat the command.
+3. Say in each row how Executor can tell it is met, a command where one exists. In `release` and `act` orders the script re-runs the rows, so there give exactly one check per row: `cmd:` + `cwd:` + `pass:` (an exit code, or a literal or regex the output must contain), or `user-observed:`, or `file:` when no command can check it. The check must fail if the work was not done. A `cmd:` is a literal command line in backticks, never a description such as "자동 시험" or a pointer to another row ("D2와 같은 명령"); repeat the command.
 4. End states read "X이다 / X가 보인다". No sequence words (먼저/다음/단계, first/then/step) or model and tool names outside quotes, Context and check commands.
 5. No ranking words outside quotes (우선, 중요, 가능하면, 적절히): write a conflict pair or a threshold.
 6. Ask once at the start only for real choices the user could refuse or an unclear goal. Apply in-scope standing approvals without asking again. Approvals: verbatim quote, time, place, scope. "알아서 해" never approves an irreversible act. If the list does not exist yet, the order produces it and the approval comes by amendment.
@@ -216,14 +218,22 @@ type: lookup
 - Never use an older version of a model line once a newer one passed the maintenance call (routing rules §1).
 
 - PC sessions relay only, one fresh session per order through the post-verdict commit. State comes from the order folder. Only the app Orchestrator drafts orders or amendments, judges, summarizes and issues verdicts.
-- No Opus worker, interim Opus review or Orchestrator recheck. Leave the single required final review to the script after completion. Never open verdict.md, _key/, _own/ or seats/ or put blind mappings in Executor-readable files.
+- No Opus worker. Call no other model to review your work. The order's `review` key decides: `none` = check your own work against every Done row, then hand in; `loop` = run the review loop below. A `release` order is reviewed by the script unless the key is `skip`. An order without the key was issued under earlier rules: review and critique it yourself before completion, and the script then starts one final review. Never open verdict.md, _key/, _own/ or seats/ or put blind mappings in Executor-readable files.
 
 ### Authority
 An approval counts only if it is in this order or its amendments, with the user's quote, time, place and scope. Act only on exactly that scope: files = the listed paths at the listed size and mtime; push = repo, branch and commit; install or deploy = target and version or installer hash; send or upload = recipient and content hash. The Orchestrator records standing approvals with `repeat: true`. Money, company originals and sends to other people are always one-time. Without `repeat: true` an approval is used once. Chat never reaches you; only files do. Writing in the order folder and the Output paths is part of the work.
 
 ### What is true / who says it is done
 - Latest user confirmation (intent and approval only) > real operation or device receipt > re-opened real output > isolated test > past descriptions; check the evidence is about the same target, version and time.
-- You own the entire bundle including verification, review and critique. Choose the roster models, number of critics (self-critique alone is possible), blinding and cross-rating. Record models, checks, findings, fixes and remaining issues in `## Review`. Declare `complete: true` only when done, including critique. Your checks and logs are reference only for the app verdict.
+- You own the entire bundle, including checking it. Record what you checked, what you found and fixed, and what remains in `## Review`. Work until every Done row is met and, with `review: loop`, every criterion passes; only then declare `complete: true`. If a row cannot be met, do not hand in as complete: file a hold (`reason: unmet`) with the progress so far, the cause and what would unblock it. Nobody re-checks an ordinary order, so report what you observed and mark what you could not check `unverified`. The script re-runs the `cmd:` rows of `release` and `act` orders.
+
+### Review loop (only with `review: loop`)
+Keep `loop.md` in the order folder and update it after every round, so a stop or the time limit loses nothing.
+1. Review the work with the inspection tools the best practitioner of the field would use, and with the Confirmed items of `ops/policy/principles/<principles>.md`. Turn the findings into numeric criteria, one table row each: ID, what is measured, how (a repeatable command where one exists), pass threshold, value in round 1.
+2. Fix what misses its threshold.
+3. Measure every criterion again, including those that passed, and add the values as a new column. Never drop, loosen or replace a criterion.
+4. Repeat 2–3 until every criterion passes, then stop and hand in. The Result gives the criteria, the values of each round and what changed. A fault outside the criteria goes to Open.
+A criterion that cannot pass within the order's Limits is a hold (`reason: unmet`) with the values so far.
 
 ### Status meanings (independent)
 | Code | Status | Required evidence |
@@ -242,52 +252,53 @@ An approval counts only if it is in this order or its amendments, with the user'
   - HTTPS works only through OpenSSL clients (Python, `git -c http.sslBackend=openssl`).
   - `.git` is read-only, so do not commit; set `head` to the sha256 of a list file of `path sha256` lines covering every file you changed. The PC session commits after the verdict.
   - Git Bash tools (bash, grep) do not start; use Python or `git grep`.
-  - Other workers (claude, agy, a nested codex) cannot be relied on; a row that needs them stays `unverified`, and the critique's re-run outside the sandbox decides it.
+  - Other workers (claude, agy, a nested codex) cannot be relied on; a row that needs them stays `unverified`, with the reason in the report.
 - Material another person or model will read is complete: no summarizing or trimming.
 - Moving source text or raw data: no edits; missing values stay blank. Company-approved wording is never edited; mismatches are marked.
 - Verify numbers with code, facts against sources, code by running it, documents and video by rendering them.
 - Research: official pages and sub-pages, communities, papers and columns, sources in the target region's language.
 - Delete big downloads and temp folders you created when done.
 - Workers: only from the roster.
-- In a rework, take the final review criticism verbatim from the amendment. Decide scope and method within the order. Answer every listed finding in Responses, never delete or downgrade one. Review and critique again before declaring a new numbered hand-in complete.
+- In a rework, take the failed rows and any criticism verbatim from the amendment. Decide scope and method within the order. Answer every listed point in Responses, never delete or downgrade one. Check every Done row again before declaring a new numbered hand-in complete.
 
 ### Default hold triggers
-At the first start, the baseline is missing or the workdir does not match `base`; an act without a matching approval; done rows in conflict; access missing; a worker unavailable with no other roster worker that fits; a deletion that fails.
+At the first start, the baseline is missing or the workdir does not match `base`; an act without a matching approval; done rows in conflict; access missing; a worker unavailable with no other roster worker that fits; a deletion that fails; a Done row that cannot be met.
 
 ## ops/bin/launch (`launch <order>`, started by the PC session as a background task)
 1. First start only: write `baseline.txt` (git commit, or path + size + mtime of workdir and write scope); record CLI versions and the `ops` commit in `run_log/`.
 2. For `act`: accept one path per Output line (bare, quoted or after ` @ `, including spaces or no extension), or `Output @ path` in the cited hand-in Result. Resolve one unambiguous live file before hashing and verify any manifest entries. Check the target's hash equals the verdict's `head`; a mismatch is a hold, nothing runs. For `feedback`: start no Executor; run the critique script on the order's Input material, then exit.
 3. Start Executor: `codex exec --json -m <roster executor model> -c model_reasoning_effort=<roster effort> -C <workdir>` (on `lookup` orders the roster's `executor_lookup` model and effort), prompt = `policy/AGENTS.md` + order folder's absolute path + order + amendments (never `verdict.md`); output to `run_log/executor.log`; sandbox by type (lookup `read-only` with `-c tools.web_search=true` and `--output-last-message`; code and doc `workspace-write` with `-c sandbox_workspace_write.network_access=true` and `--add-dir` for the order folder and `write_scope` paths only; pc, cad, release, act `danger-full-access`). Extract: as `templates/extract.md` says. Executor runs inside a kill-on-close Windows Job Object, so ending the launch process ends every descendant. A second launch on a workdir that a live launch holds does not start and records why (a mark left by a dead launch, checked by PID and creation time, is ignored). Time limit = `budget`; at the limit, end the job and file a `budget` hold with the changed-file list.
-4. When Executor ends: a new valid hand-in (for non-act bundles require `complete: true`, substantive `## Review`, current rows, no failed claim or superseding hold or amendment) → record any abnormal exit code; for `act`, re-run its `cmd:` rows and exit; otherwise run the critique script, then exit. A hold, answer or extract (a lookup's last message filed by its header) → exit. Nothing → write the exit code to `run_log/` and exit (the PC session relays the log tail).
-5. Never run the critique without a complete hand-in (for `feedback`, the order's Input material stands in for it). A launch runs the bin code loaded when it started: if the old launcher rejects a completed hand-in before final review starts, relay an instructed manual `ops/bin/critique` invocation. Never repeat a started final review on that hand-in.
+4. When Executor ends: a new valid hand-in (for non-act bundles require `complete: true`, substantive `## Review`, current rows, no failed claim or superseding hold or amendment) → record any abnormal exit code; run the critique script, then exit. With `review: none` or `loop` that script only checks the hand-in is complete; for `act` and a skipped release review it re-runs the `cmd:` rows into `run_log/checks-NN/`; it starts seats only for `release` without `review: skip`, and for orders without a `review` key (issued under v6.4 or earlier), which keep their one final review. A hold, answer or extract (a lookup's last message filed by its header) → exit. Nothing → write the exit code to `run_log/` and exit (the PC session relays the log tail).
+5. Never run the critique script without a complete hand-in (for `feedback`, the order's Input material stands in for it). A launch runs the bin code loaded when it started: if the old launcher rejects a completed hand-in before final review starts, relay an instructed manual `ops/bin/critique` invocation. Never repeat a started final review on that hand-in.
 
 ## ops/bin/critique (what the critique script enforces)
 1. Inputs it fixes: the hand-in; order and amendments; the change set it collects against `baseline.txt` (`git diff <baseline commit>` plus `git status -u` for uncommitted and untracked files; outside git, a fresh path/size/mtime list); its own re-run of every `cmd:` check; `executor.log` (reference only). A re-run that disagrees with the hand-in is marked; an unchecked row is `unverified`; a `user-observed:` row waits for the verdict. Executor cannot add or remove inputs. Company originals are read in place. For `feedback`: the inputs are the order and its Input material (path + sha256), with no change set; `cmd:` checks run only if Done lists them.
-2. For ordinary completed bundles start only O. For release require independent X and G reports first, then the same single O. Feedback alone uses X on Input. Each seat runs in its own seat folder (`git init`) with only its brief and inputs, using these lines (measured 12-17 on claude 2.1.332, codex 0.177.3, agy 1.5.32):
+2. `review: none` and `review: loop` (not `release`): nothing is re-run and no seat starts; Executor's report is the result, and steps 3 to 5 apply only to its relay. For release, whatever the key says, require independent X and G reports first, then one O; only `review: skip` (routing rules §7(c), valid on `release` alone) stops after the Done re-run. Feedback alone uses X on Input. An order without a `review` key gets O alone. Each seat runs in its own seat folder (`git init`) with only its brief and inputs, using these lines (measured 12-17 on claude 2.1.332, codex 0.177.3, agy 1.5.32):
    - Claude (CLAUDE* and ANTHROPIC* environment variables cleared): `claude -p --model <m> --effort high --safe-mode --restricted --strict-mcp-config --disable-slash-commands --tools "Read,Glob,Grep" --allowedTools "Read,Glob,Grep" --no-session-persistence --output-format json --add-dir <inputs>`. User CLAUDE.md, memory, MCP and connectors do not load; reads outside the seat folder and `--add-dir` are refused. (`--bare` needs an API key, not usable.)
    - Codex: `codex exec --skip-git-repo-check --ephemeral --ignore-user-config --ignore-rules --disable plugins --disable apps --disable hooks -c approval_policy=never -c windows.sandbox=unelevated -s read-only -m <m> -c model_reasoning_effort=high -C <seat> -o out.md -` (without the two `-c` keys every read fails). Still loads `~/.codex/AGENTS.md`; can read outside the seat folder, so the brief says to open only its inputs.
    - agy: `agy --model <m> --mode plan --disable-slash-commands --settings '{"allowNonWorkspaceAccess":false,"disableSlashCommands":true}' --output-format json --print-timeout 1800s "<roster --print instruction restricted to built-in file reads>"`. An empty response with denied actions fails. Still loads `~/.gemini/GEMINI.md` and its MCP and skill lists.
    The script checks no project-level AGENTS.md or CLAUDE.md sits in or above a seat folder and writes what each seat still loaded into the run record.
-3. Critic brief: name the inspection tools and techniques the best practitioner would use, then review process (gaps between done rows and work, weakened checks, overclaimed status, evidence not tied to the tested version, Limits or hard-limit breaches, acts without approval) and result (defects, reproducible failures, wrong figures or facts). Then the burden-of-proof paragraph from routing rules §7(a), verbatim, and the §8 project principles from the order's `principles` file under `ops/policy/principles/` (Confirmed = criteria, Assumed = reference) with the block-minimisation rule. Each finding: location, fault, how to confirm, evidence, B/M/N, likelihood, cheapest fix, blocks added. For each `file:` row, the critic states pass / fail / not opened and what it opened. Then the grades and the cap line of routing rules §7(a). Reports mark follow-ups by category.
+3. Critic brief: name the inspection tools and techniques the best practitioner would use, then review process (gaps between done rows and work, weakened checks, overclaimed status, evidence not tied to the tested version, Limits or hard-limit breaches, acts without approval) and result (defects, reproducible failures, wrong figures or facts). Then the burden-of-proof paragraph from routing rules §7(d), verbatim, and the §8 project principles from the order's `principles` file under `ops/policy/principles/` (Confirmed = criteria, Assumed = reference) with the block-minimisation rule. Each finding: location, fault, how to confirm, evidence, B/M/N, likelihood, cheapest fix, blocks added. For each `file:` row, the critic states pass / fail / not opened and what it opened. Then the grades and the cap line of routing rules §7(d). Reports mark follow-ups by category.
 4. Reserve `run_log/final-NN.json` exclusively for this hand-in before calling O. No retry on this hand-in, including quota and timeout. Report failure as unverified. X and G use the roster wait cap. Store session records in `_key/run.jsonl`. No label table, merge or cross-rating.
-5. Relay `review.json` (final review and, for release, both mandatory external reports) and `inputs/checks.json` with row logs. The app bases the verdict only on those results, never reopens the work. Require external evidence for each row including actual file inspections and user observations on pending rows. Release allows no open or user-accepted B. Act uses only the matching verdict hash, act hand-in and command re-runs. Feedback returns `feedback.json` without a verdict.
+5. Relay the hand-in, `loop.md` when the order has it, and `checks.json` with row logs and `review.json` when they exist. The app bases the verdict only on those, never reopens the work. In a release a `file:` row marked `pending: executor` was opened by Executor alone: write it as `self-checked`. A `user-observed:` row waits for the user. Release allows no open or user-accepted B. Act uses only the matching verdict hash, act hand-in and command re-runs. Feedback returns `feedback.json` without a verdict.
 
 ## templates/blind.md
-For §5 panels only. Random labels per merge, author clues removed, technical claims verbatim. Keep any key outside Executor access, relay only to the app after its decision. Never put a mapping in decision.md, verdict.md, an amendment, an order folder or material an Executor can read.
+For §5 panels only. The brief tells every seat not to name itself or its model. Random labels per panel, outputs passed on unchanged. Keep any key outside Executor access, relay only to the app after its decision. Never put a mapping in decision.md, verdict.md, an amendment, an order folder or material an Executor can read.
 
 ## templates/brief.md (§5 panels; `ops/panels/P-YYMMDD-NN/brief.md`)
 ```markdown
 ---
 panel: P-YYMMDD-NN
-kind: ideation        # ideation (4 seats) | reasoning (2 seats; Fable + Neon may join, merged again under fresh labels)
+kind: ideas           # ideas | review (seats: routing rules §1)
 ---
 ## Question
 ## The user's preferences and criteria (원문 그대로, 출처)
 ## Research rules (사용자 원칙 원문)
 ## Evidence (lookup 답 전체, 있을 때)
+## Material (review: 경로 + sha256, routing rules §7(d) 본문 그대로)
 ## What to return
 ```
-`decision.md` in the panel folder: chosen label(s), why, what is dropped.
+`decision.md` in the panel folder: what is adopted by label, why, what is dropped.
 
 ## roster/YYYY-MM-DD-N.md (a change is a new file)
 Per worker: model ID, effort, CLI command template, timeout, retry interval, wait cap, notes. Starting values: timeout 30 min, retry after 1 min, wait cap 6 h. One line `extractor: <agy model ID>`, one line `extractor_av: <codex model ID> <effort>` (gpt-6.2-sol high) , one line `executor: <codex model ID> <effort>` (gpt-6.3-astra xhigh) and one line `executor_lookup: <codex model ID> <effort>` (gpt-6.3-astra high). Notes: Codex web search `-c tools.web_search=true`; audio transcription in `C:/Example/whisper_env`; image edits via Codex image_gen in edit mode with `-i`; agy image subagent takes at most 3 references; Neon for sources over 500K tokens.

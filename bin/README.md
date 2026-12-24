@@ -19,9 +19,9 @@ PowerShell에서는 `python -B bin/launch orders/B-YYMMDD-NN`과 `python -B bin/
 python -B bin/launch orders/B-YYMMDD-NN
 ```
 
-## v6.4 명령서 작성
+## v6.6 명령서 작성
 
-`policy/templates/order.md`의 나머지 칸은 유지한다. 비판이 있는 주문은 헤더의 `principles: general`로 `policy/principles/general.md` 전체를 브리프에 넣는다. 다른 프로젝트는 확장자를 뺀 파일명을 지정한다. `principles: none`이면 원칙 칸을 생략한다. 이름이 잘못됐거나 파일이 없으면 비판 좌석을 시작하지 않고 `run_log/errors.log`에 이유를 남긴다. 입증 책임과 등급, 개수 제한, 설계 규칙은 `policy/instructions_v6_3.md`에서 가져온다.
+`policy/templates/order.md`의 나머지 칸은 유지한다. 헤더의 `review`는 `none`(기본) 또는 사용자가 루프식 피드백을 말했을 때 `loop`다. 둘 다 Executor의 완료 인계가 곧 결과다. 재실행도 검토 좌석도 없다. 완료 기준을 채울 수 없으면 Executor가 `reason: unmet` 보류에 진행 상황과 원인을 적는다. `loop`는 주문 폴더에 `loop.md`가 있어야 완료로 받는다. `release`는 이 값과 관계없이 X, G, O 검토를 거치고 `skip`일 때만 재실행으로 끝난다. `review`가 없는 주문은 v6.4 이하 방식대로 Opus 종말 검토 한 번을 거친다. 검토 좌석이 있는 주문은 헤더의 `principles: general`로 `policy/principles/general.md` 전체를 브리프에 넣는다. 다른 프로젝트는 확장자를 뺀 파일명을 지정한다. `principles: none`이면 원칙 칸을 생략한다. 이름이 잘못됐거나 파일이 없으면 비판 좌석을 시작하지 않고 `run_log/errors.log`에 이유를 남긴다. 입증 책임과 등급, 개수 제한, 설계 규칙은 `policy/instructions_v6_6.md`에서 가져온다.
 
 ### 피드백만 요청할 때
 
@@ -78,7 +78,7 @@ launch가 첫 자식을 만들기 전 Windows Job Object에 들어간다. launch
 
 | 종료 코드 | PC 세션이 확인할 것 |
 |---|---|
-| 0 | 답변, 추출, 비판 패키지 또는 act 재검사 완료. 통과 여부는 판정자가 결정한다. |
+| 0 | 답변, 추출, 비판 패키지, 완료 인계 또는 완료 행 재실행(act, release) 완료. 통과 여부는 판정자가 결정한다. |
 | 2 | 헤더·중지·격리·실행 오류. stderr와 `run_log/errors.log`를 확인한다. |
 | 3 | `hold-NN.md`가 생겼다. budget이면 안전 상태가 unknown이다. |
 | 4 | 새 결과 없음. 실행기의 실제 종료 코드와 로그 끝 50줄을 전달한다. |
@@ -88,19 +88,19 @@ launch가 첫 자식을 만들기 전 Windows Job Object에 들어간다. launch
 
 ## 파일과 확인 방법
 
-- 명령서는 `policy/templates/order.md` 형식으로 쓴다. `budget`은 `30s`, `20min`, `3h`처럼 적는다. 개정은 번호순으로 읽는다. 첫 시작의 `baseline.txt`에는 Git 커밋과 저장소 밖 쓰기 범위의 파일 목록이 남는다. Git 밖에서는 작업 폴더도 경로, 크기, 수정 시각으로 비교한다. 범위에서 빠진 파일도 원래 기록과 비교하고, 새 범위에 처음 보이는 파일은 unverified로 분리한다. 새 인계본은 유효한 Done ID를 모두 포함해야 한다. 일반 주문과 release는 Executor가 검토와 비판까지 마치고 `complete: true` 및 `## Review`를 작성해야 한다. 실패 행, 후속 개정이나 보류가 있으면 종말 검토를 시작하지 않는다.
+- 명령서는 `policy/templates/order.md` 형식으로 쓴다. `budget`은 `30s`, `20min`, `3h`처럼 적는다. 개정은 번호순으로 읽는다. 첫 시작의 `baseline.txt`에는 Git 커밋과 저장소 밖 쓰기 범위의 파일 목록이 남는다. Git 밖에서는 작업 폴더도 경로, 크기, 수정 시각으로 비교한다. 범위에서 빠진 파일도 원래 기록과 비교하고, 새 범위에 처음 보이는 파일은 unverified로 분리한다. 새 인계본은 유효한 Done ID를 모두 포함해야 한다. act를 뺀 주문은 Executor가 자체 점검까지 마치고 `complete: true` 및 `## Review`를 작성해야 한다. 실패 행, 후속 개정이나 보류가 있으면 재실행과 검토를 시작하지 않는다.
 - `run_log/versions.txt`에 정책 커밋과 CLI 버전(가짜 실행기에도 기록), `launch.jsonl`에 시작 시각·인자·교체 여부·실제 종료 결과, `executor.log`에 실행기 출력이 쌓인다. CLI 실행 오류와 버전 형식이 아닌 출력은 `error`로 구분하고 다음 시작 때 버전이 없는 CLI만 다시 조회한다. 기존 답변과 추출은 덮어쓰지 않는다. 조회의 마지막 메시지가 보류라면 헤더 번호로 옮긴다. 형식이 잘못된 새 답은 `run_log/invalid-answer-*.md`에 보존하므로 다시 시작할 수 있다.
 - `act`는 `follows: "B-YYMMDD-NN verdict YYYY-MM-DD head <전체 해시> approval A1"`로 앞 주문의 마지막 통과 판정을 가리킨다. 40자리면 workdir의 HEAD와 비교한다. 64자리면 앞 주문의 판정이 지정한 인계본의 주문 번호·인계 번호·head를 확인한다. 그 인계본의 Output 절에 `- "설명" @ 경로` 또는 경로만 한 줄에 쓴다. 표준 인계본의 Result 절에서는 `- Output @ 경로`만 인정한다. 경로는 백틱이나 큰따옴표로 감싸도 된다. 일반 참고 경로와 Changes는 제외한다. 앞 주문·개정의 최종 Output은 일치 여부만 확인한다. 인계본에 선언이 없으면 보류한다. 상대 경로의 기준은 앞 주문의 workdir과 앞 주문 폴더다. 해시 비교 전에 실제 대상이 하나로 정해져야 한다. `.sha256` 목록이면 파일 자체와 각 `경로 sha256` 행의 실제 파일도 대조한다. 누락·모호함·불일치는 보류한다. 승인 문구에서 경로를 추측하지 않는다. 실행기는 실제 행동 직전에 주문·개정·이전 인계본을 다시 읽고 목록의 실제 항목, 승인 범위와 사용 여부, 운영 배포·APK 출시의 동일 해시 release 판정을 확인한다. 인계 후 `run_log/checks-NN/`에 재검사만 남긴다.
   64자리 head가 파일 목록의 SHA-256인 `code` 주문은 명령서와 인계본의 Output 모두 목록 파일을 가리키게 쓴다(예시 `- Output @ files-02.sha256`).
 - `critique-NN/inputs/`에 명령서, 개정본, 인계본, 기준선, 변경 내역, `checks.json`, 행별 출력과 참고용 실행기 로그가 있다. `inputs.txt`는 파일별 SHA-256이다. 명령은 발행한 Done 행에서만 가져온다. 재검사는 PC 권한으로 실행되므로 읽기나 격리 시험용 명령만 쓴다. 실제 행동, 유료 호출, 승인 한 번을 다시 쓰는 명령은 넣지 않는다.
 - code 주문에서 Git diff에 없는 새 파일은 로컬 Git 안의 명시된 `write_scope`에서만 수집한다. `untracked.json`으로 입력 파일명과 원래 경로를 대조한다. 주문 폴더를 포함하는 범위, 보호된 공유 폴더, 숨김 경로, 비공개 폴더, 링크, 일부 인증 관련 파일명은 이 수집에서 제외한다. 쓰기 범위에는 비밀값과 회사 원본이 없는 출력 경로만 지정한다.
-- 확인 칸은 `cmd: python -B tests/example.py · cwd: . · pass: exit 0`처럼 쓴다. cwd는 workdir 기준 상대 경로나 절대 경로다. 단순 Python, Node, Git 명령은 직접 실행하고 나머지는 Git Bash에서 실행한다. pass는 종료 코드, `literal:문자열`, `regex:정규식`, `/정규식/`, `출력 없음`을 지원한다. 필드는 따옴표 바깥의 가운데점이나 세로줄로 나눈다. 빈 출력에도 정규식과 문자열 조건을 적용한다. Bash를 거쳐 실행한 명령의 126·127은 미확인이다. 직접 실행한 명령에서는 같은 코드에도 pass 조건을 적용한다. 자연어 설명만 있는 명령으로는 결과를 입증할 수 없다. 미확인은 unverified, 자체 판정과 다르면 mismatch다. `file:`은 개봉 결과를 검토 보고서에서 확인한다. `user-observed:`는 판정까지 기다린다.
-- `review.json`에 주문·인계 번호와 head, 새 Opus 한 좌석의 종말 검토 원문이 있다. release는 X와 G가 독립 검토를 마쳐야 하며 두 보고서도 그대로 포함한다. 병합과 교차 평가는 없다. 별도 feedback은 X 한 좌석의 `feedback.json`으로 끝난다. `overall.txt`는 스크립트 실행 결과다. 앱은 종말 검토와 완료 행 재실행 결과만 보고 판정한다. 지적을 반영할 때는 앱이 원문 그대로 수정 명령에 넣고 Executor가 수정 범위와 방법을 정한다.
+- 확인 칸은 `cmd: python -B tests/example.py · cwd: . · pass: exit 0`처럼 쓴다. cwd는 workdir 기준 상대 경로나 절대 경로다. 단순 Python, Node, Git 명령은 직접 실행하고 나머지는 Git Bash에서 실행한다. pass는 종료 코드, `literal:문자열`, `regex:정규식`, `/정규식/`, `출력 없음`을 지원한다. 필드는 따옴표 바깥의 가운데점이나 세로줄로 나눈다. 빈 출력에도 정규식과 문자열 조건을 적용한다. Bash를 거쳐 실행한 명령의 126·127은 미확인이다. 직접 실행한 명령에서는 같은 코드에도 pass 조건을 적용한다. 자연어 설명만 있는 명령으로는 결과를 입증할 수 없다. 미확인은 unverified, 자체 판정과 다르면 mismatch다. `file:`은 검토 좌석이 있으면(`pending: critic`) 개봉 결과를 검토 보고서에서 확인하고, 없으면(`pending: executor`) Executor만 연 것이므로 판정에 `self-checked`로 적는다. `user-observed:`는 판정까지 기다린다.
+- act와 `review: skip`인 release의 재실행 결과는 `run_log/checks-NN/checks.json`과 행별 로그다. `review: none`과 `loop` 주문에는 재실행 결과가 없다. 좌석이 있는 주문은 `review.json`에 주문·인계 번호와 head, 새 Opus 한 좌석의 종말 검토 원문이 있다. release는 X와 G가 독립 검토를 마쳐야 하며 두 보고서도 그대로 포함한다. 병합과 교차 평가는 없다. 별도 feedback은 X 한 좌석의 `feedback.json`으로 끝난다. `overall.txt`는 스크립트 실행 결과다. 앱은 종말 검토와 완료 행 재실행 결과만 보고 판정한다. 지적을 반영할 때는 앱이 원문 그대로 수정 명령에 넣고 Executor가 수정 범위와 방법을 정한다.
 - `seats/`는 임의 이름의 독립 Git 폴더다. `_key/run.jsonl`은 좌석별 실행 기록이다. `measured, not observed`는 명단의 측정값과 현재 파일 크기를 기록했으며 실제 세션에서 읽은 파일은 미확인이라는 뜻이다. 주문과 판정에 블라인드 매핑을 만들거나 붙이지 않는다.
 
 ## 시험
 
-v6.4 격리 회귀 시험은 ops에서 다음 명령으로 실행한다. CLI와 버전 조회를 가짜로 대체한다. 생성한 시험 미디어만 직접 삭제하고, 삭제 거부는 모의한다. 실행별 증빙은 지정한 경로 아래에 남는다.
+격리 회귀 시험은 ops에서 다음 명령으로 실행한다. CLI와 버전 조회를 가짜로 대체한다. 생성한 시험 미디어만 직접 삭제하고, 삭제 거부는 모의한다. 실행별 증빙은 지정한 경로 아래에 남는다.
 
 ```powershell
 python -B tests/test_ops.py ../ops-test

@@ -98,7 +98,7 @@ def cli(tool, *args):
     if Path("inputs/order.md").is_file():
         from fixture import OPS
         policy = OPS / "policy"
-        source = (policy / "instructions_v6_4.md").read_bytes()
+        source = (policy / "instructions_v6_6.md").read_bytes()
         fence = source.split(b"**Burden of proof**", 1)[1].split(b"\n", 1)[1].split(b"- Grades:", 1)[0]
         raw = Path("brief.md").read_bytes()
         assert fence in raw and b'goes to "follow-up", not B.' in fence

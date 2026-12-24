@@ -3,7 +3,7 @@ order: B-YYMMDD-NN
 amend: 1
 stop: true            # only to stop (true) or resume (false); routing rules §6
 answers_hold: none    # or the hold number
-set:                  # header fields that change, full new value: target, budget, approvals, write_scope
+set:                  # header fields that change, full new value: target, budget, review, approvals, write_scope
   target: candidate
 ---
 ## Reason

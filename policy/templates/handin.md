@@ -1,7 +1,7 @@
 ---
 order: B-YYMMDD-NN
 handin: 1
-complete: false       # 실행·검토·비판을 마쳤다고 스스로 판정한 새 인계에서만 true
+complete: false       # 실행과 자체 점검을 마쳤다고 스스로 판정한 새 인계에서만 true
 claimed: isolated     # equals target only if every row passes where its check says
 head: "<commit | sha256 of the one Output file | sha256 of a list file of `path sha256` lines | none>"
 criteria:
@@ -15,7 +15,7 @@ irreversible: []      # 모든 불가역·대외 행위를 Changes에도 기록.
 ## Criteria
 | ID | 판정 | 관측값 | 근거 경로 | 근거 출처 @환경·버전 | 관측 시각 |
 ## Review
-- <검토·비판한 모델(자체 비판 포함), 점검한 내용, 발견과 처리·재검사 근거, 남은 것>
+- <점검한 내용, 발견과 처리·재검사 근거, 남은 것. `review: loop`이면 loop.md의 기준별 회차 값>
 ## Changes
 - 저장소: <base..head>
 - 삭제·이동·전송·설치 등 모든 행위(저장소 안팎): <대상과 경로 목록 | 사용한 승인 ID 또는 자체 생성 근거 | 결과> 또는 없음

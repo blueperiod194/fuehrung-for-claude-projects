@@ -473,6 +473,65 @@ class Critique(unittest.TestCase):
         self.assertEqual(json.loads(read(second/"review.json"))["handin"], 2)
         self.assertIn(read(first/"review.json"), read(d/"run_log/prompt.txt"))
 
+    def test_review_key(self):
+        # No named review: the report is the result, no re-run and no seat.
+        d = make(ROOT)
+        edit(d, review="none")
+        invoke(d, "handin")
+        self.assertFalse((d/"critique-01").exists())
+        self.assertFalse((d/"run_log/final-01.json").exists())
+        self.assertFalse((d/"run_log/checks-01").exists())
+        d = make(ROOT)
+        edit(d, review="none")
+        invoke(d, "unfinished", 4)
+
+        # A loop is complete only with its criteria file.
+        d = make(ROOT)
+        edit(d, review="loop")
+        invoke(d, "handin", 4)
+        self.assertFalse((d/"run_log/checks-01").exists())
+        d = make(ROOT, smoke=True)
+        edit(d, review="loop")
+        save(d/"loop.md", "| L1 | rows | python -B count.py | 0 | 3 | 0 |\n")
+        os.utime(d/"handin-01.md", (time.time()+2,)*2)
+        invoke(d, tool="critique")
+        self.assertFalse((d/"run_log/checks-01").exists())
+        self.assertFalse((d/"critique-01").exists())
+
+        # A release keeps X, G and O unless it says skip.
+        for value, seats in (("none", 3), ("skip", 0)):
+            d = make(ROOT, "release", smoke=True)
+            edit(d, review=value)
+            os.utime(d/"handin-01.md", (time.time()+2,)*2)
+            invoke(d, tool="critique")
+            found = list((d/"critique-01/seats").iterdir()) if (d/"critique-01").exists() else []
+            self.assertEqual(len(found), seats)
+            self.assertEqual((d/"run_log/checks-01/checks.json").is_file(), value == "skip")
+        for kind, value in (("code", "skip"), ("code", "yes"), ("release", None)):
+            d = make(ROOT, kind)
+            edit(d, review=value)
+            with self.assertRaisesRegex(ValueError, "invalid review"):
+                Order(d)
+        d = make(ROOT)
+        save(d/"amend-01.md", front(dict(order=d.name, amend=1, set={"review": "loop"})))
+        self.assertTrue(Order(d).loop)
+
+    def test_self_checked_file_row(self):
+        for value, pending in ((None, "critic"), ("skip", "executor")):
+            d = make(ROOT, "release", smoke=True)
+            path = d/"order.md"
+            path.write_text(read(path).replace("## Limits", "| C2 | 〃 | 값이 있다 | file: value.txt |\n## Limits"),
+                            encoding="utf-8")
+            if value:
+                edit(d, review=value)
+            from checks import rerun
+            target = d/"rerun"
+            target.mkdir()
+            item = rerun(Order(d), {"criteria": {"C1": "pass", "C2": "pass"}}, target)["C2"]
+            self.assertEqual(item["pending"], pending)
+            self.assertEqual(item["mismatch"], pending == "critic")
+            self.assertEqual("input" in item, pending == "critic")
+
     def test_completion_required(self):
         for mode in ("unfinished", "no-review"):
             d = make(ROOT)
@@ -723,7 +782,7 @@ class Kit63(unittest.TestCase):
 
     def test_templates_match_kit(self):
         policy = OPS/"policy"
-        kit = read(policy/"order_kit_v6_4.md")
+        kit = read(policy/"order_kit_v6_6.md")
         names = re.findall(r"^## (templates/[\w-]+\.md|AGENTS\.md)\b", kit, re.M)
         self.assertCountEqual(names, ["AGENTS.md"] +
                               ["templates/"+p.name for p in (policy/"templates").glob("*.md")])

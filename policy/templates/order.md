@@ -8,6 +8,7 @@ write_scope:          # paths the run may write besides the order folder; under 
 base: none            # "commit or snapshot" if known; else the launch line records it in baseline.txt
 budget: 3h            # wall-clock limit for one start
 media: none           # extract only: transcript | video (YouTube) | frames | audio (other files)
+review: none          # none | loop (사용자가 '루프식 피드백'을 말했을 때만). v6.4 이하 지침을 쓰는 프로젝트는 이 줄을 지운다. release의 검토 생략 두 경우만 skip
 principles: general   # file name under ops/policy/principles/ (routing rules §8); none if the project has none
 approvals: []         # IDs of rows in Approvals; [] = no irreversible or outward act allowed
 follows: none         # linked order, or for act: "<order> verdict <date> head <hash> approval <ID>"
@@ -40,7 +41,7 @@ follows: none         # linked order, or for act: "<order> verdict <date> head <
 ## Done
 | ID | 사용자 말 (원문) | 끝 상태 | 확인 방법 |
 |---|---|---|---|
-| C1 | "…" | … (해석이면 표시) | `cmd:` 명령 · `cwd:` 폴더 · `pass:` 통과 조건 — 또는 `file:` 비판자가 열어 볼 것 — 또는 `user-observed:` 누가 어디서 무엇을 보면 통과 |
+| C1 | "…" | … (해석이면 표시) | `cmd:` 명령 · `cwd:` 폴더 · `pass:` 통과 조건 — 또는 `file:` 열어 볼 것 (명령으로 확인할 수 없을 때만, 검토 좌석이 없으면 Executor 자체 확인으로 남는다) — 또는 `user-observed:` 누가 어디서 무엇을 보면 통과 |
 
 ## Limits
 - 범위 밖: …

@@ -1,4 +1,4 @@
-"""Order kit v6.4. Plain files are the interface between launch and critique."""
+"""Order kit v6.6. Plain files are the interface between launch and critique."""
 import hashlib
 import json
 import os
@@ -131,7 +131,7 @@ class Order:
             a = header(text)
             changes = a.get("set") or {}
             if (a["order"] != h["order"] or a["amend"] != int(file.stem.split("-")[-1])
-                    or set(changes) - {"budget", "target", "approvals", "write_scope"}):
+                    or set(changes) - {"budget", "target", "review", "approvals", "write_scope"}):
                 raise ValueError("invalid amendment " + file.name)
             h.update(changes)
             self.stopped = a.get("stop", self.stopped)
@@ -147,6 +147,14 @@ class Order:
             raise ValueError("invalid order type, workdir, scope, base or approvals")
         for path in h["write_scope"]:
             writable(Path(path))
+        review = h.get("review")
+        if "review" in h and review not in (("none", "loop", "skip") if self.kind == "release" else ("none", "loop")):
+            raise ValueError("invalid review")
+        self.loop = review == "loop"
+        # A release keeps its gate unless it says skip. Orders issued before v6.6
+        # have no key and keep their one final review.
+        self.reviewed = (review != "skip" if self.kind == "release"
+                         else self.kind == "feedback" or review is None)
         self.checks = rows(self.texts, "Done", "[A-Z]+")
         self.approvals = rows(self.texts, "Approvals", "A")
         self.log = folder / "run_log"
@@ -191,6 +199,9 @@ class Order:
         if (h.get("complete") is not True or h["claimed"] == "hold"
                 or "fail" in h["criteria"].values() or not review
                 or review == section(read(POLICY / "templates/handin.md"), "Review").strip()):
+            return False
+        loop = self.folder / "loop.md"
+        if self.loop and not (loop.is_file() and read(loop).strip()):
             return False
         stamp = path.stat().st_mtime_ns
         if any(p.stat().st_mtime_ns > stamp for p in (*self.files, *numbered(self.folder, "hold").values())):

@@ -21,7 +21,10 @@ def critique(o, roster, dry, handin_sha=None):
     if dry:
         print("feedback Input" if feedback else handin[0])
         return 0
-    if o.kind == "act":
+    if not o.reviewed and o.kind not in ("act", "release"):
+        print(handin[0])  # The report is the result: no re-run, no seat.
+        return 0
+    if o.kind == "act" or not o.reviewed:
         target = o.log / f"checks-{len(numbered(o.log, 'checks', '')) + 1:02}"
         target.mkdir()
         rerun(o, handin[1], target)

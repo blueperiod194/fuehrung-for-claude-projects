@@ -12,8 +12,8 @@ BOUNDARY = """한국어로 검토한다. 작업 폴더의 brief.md와 inputs/에
 
 
 def critic_brief(inputs, order):
-    rules = read(POLICY / "instructions_v6_4.md")
-    critique = rules.split("**(a) Final review**", 1)[1].split("**(b) Verdict.", 1)[0]
+    rules = read(POLICY / "instructions_v6_6.md")
+    critique = rules.split("**(d) Reviewing seats**", 1)[1].split("\n## 8. ", 1)[0]
     burden = critique.split("**Burden of proof**", 1)[1].split("\n", 1)[1].split("- Grades:", 1)[0]
     block = re.search(r"Design rule .*?observed failure shows the need\.", rules)[0]
     grades = re.search(r"^- Grades: .*", critique, re.M)[0]
